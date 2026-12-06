@@ -1,0 +1,2184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Antigen Processing &amp; Presentation Studio</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & BASE STYLES
+       ========================================================================== */
+    :root {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --border-light: #e2e8f0;
+      --border-mid: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      /* Pathway Color Coding */
+      --mhc1-primary: #0d9488;
+      --mhc1-secondary: #0891b2;
+      --mhc1-light: #ccfbf1;
+      --mhc1-bg: #f0fdfa;
+
+      --mhc2-primary: #7c3aed;
+      --mhc2-secondary: #4f46e5;
+      --mhc2-light: #ede9fe;
+      --mhc2-bg: #f5f3ff;
+
+      --enzyme-primary: #d97706;
+      --enzyme-light: #fef3c7;
+      --enzyme-bg: #fffbeb;
+
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.07), 0 2px 4px rgba(15, 23, 42, 0.04);
+      --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ==========================================================================
+       HEADER & NAVIGATION
+       ========================================================================== */
+    header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-light);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0.85rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--mhc1-primary), var(--mhc2-primary));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(124, 58, 237, 0.25);
+    }
+
+    .brand-text h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .brand-text p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    nav.tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      background: var(--bg-subtle);
+      padding: 0.3rem;
+      border-radius: var(--radius-md);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 0.55rem 0.95rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.6);
+    }
+
+    .tab-btn.active {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tab-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      font-size: 0.72rem;
+      background: var(--border-light);
+      color: var(--text-secondary);
+      font-weight: 700;
+    }
+
+    .tab-btn.active .tab-num {
+      background: var(--text-primary);
+      color: white;
+    }
+
+    /* ==========================================================================
+       MAIN CONTAINER & SECTIONS
+       ========================================================================== */
+    main {
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3rem;
+      flex: 1;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 1.5rem;
+    }
+
+    .section-header {
+      margin-bottom: 1.25rem;
+    }
+
+    .section-header h2 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.3rem;
+    }
+
+    .section-header p {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .badge-mhc1 { background: var(--mhc1-light); color: var(--mhc1-primary); }
+    .badge-mhc2 { background: var(--mhc2-light); color: var(--mhc2-primary); }
+    .badge-enzyme { background: var(--enzyme-light); color: #b45309; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.6rem 1.1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border-mid);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      transition: var(--transition);
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--bg-subtle);
+      border-color: #94a3b8;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--text-primary);
+      color: white;
+      border-color: var(--text-primary);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #1e293b;
+      border-color: #1e293b;
+    }
+
+    .btn-mhc1 {
+      background: var(--mhc1-primary);
+      color: white;
+      border-color: var(--mhc1-primary);
+    }
+
+    .btn-mhc1:hover:not(:disabled) {
+      background: #0f766e;
+    }
+
+    .btn-mhc2 {
+      background: var(--mhc2-primary);
+      color: white;
+      border-color: var(--mhc2-primary);
+    }
+
+    .btn-mhc2:hover:not(:disabled) {
+      background: #6d28d9;
+    }
+
+    /* ==========================================================================
+       TAB 1: PATHWAY EXPLORER
+       ========================================================================== */
+    .pathway-toggle-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .pathway-toggle {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      padding: 0.3rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-light);
+      gap: 0.35rem;
+    }
+
+    .toggle-opt {
+      border: none;
+      background: transparent;
+      padding: 0.6rem 1.15rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text-secondary);
+      transition: var(--transition);
+    }
+
+    .toggle-opt.active-mhc1 {
+      background: var(--mhc1-primary);
+      color: white;
+      box-shadow: 0 2px 6px rgba(13, 148, 136, 0.3);
+    }
+
+    .toggle-opt.active-mhc2 {
+      background: var(--mhc2-primary);
+      color: white;
+      box-shadow: 0 2px 6px rgba(124, 58, 237, 0.3);
+    }
+
+    .explorer-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .explorer-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .diagram-card {
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .svg-container {
+      width: 100%;
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .svg-container svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* SVG Interactive Highlights & Animations */
+    .svg-group {
+      transition: opacity 0.35s ease, filter 0.35s ease;
+    }
+
+    .svg-dim {
+      opacity: 0.25;
+    }
+
+    .svg-active {
+      opacity: 1;
+      filter: drop-shadow(0 0 6px rgba(13, 148, 136, 0.45));
+    }
+
+    .svg-active-mhc2 {
+      opacity: 1;
+      filter: drop-shadow(0 0 6px rgba(124, 58, 237, 0.45));
+    }
+
+    @keyframes pulseRing {
+      0%, 100% { stroke-opacity: 1; transform: scale(1); }
+      50% { stroke-opacity: 0.4; transform: scale(1.03); }
+    }
+
+    .pulse-highlight {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseRing 1.8s infinite ease-in-out;
+    }
+
+    .step-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-top: 0.25rem;
+    }
+
+    .step-pills {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .step-pill {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid var(--border-mid);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .step-pill:hover {
+      border-color: var(--text-primary);
+      color: var(--text-primary);
+    }
+
+    .step-pill.active-mhc1 {
+      background: var(--mhc1-primary);
+      border-color: var(--mhc1-primary);
+      color: white;
+    }
+
+    .step-pill.active-mhc2 {
+      background: var(--mhc2-primary);
+      border-color: var(--mhc2-primary);
+      color: white;
+    }
+
+    .detail-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .step-header-box {
+      padding: 1rem 1.15rem;
+      border-radius: var(--radius-md);
+      border-left: 4px solid var(--mhc1-primary);
+      background: var(--mhc1-bg);
+    }
+
+    .step-header-box.mhc2-theme {
+      border-left-color: var(--mhc2-primary);
+      background: var(--mhc2-bg);
+    }
+
+    .step-kicker {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--mhc1-primary);
+      margin-bottom: 0.25rem;
+    }
+
+    .step-header-box.mhc2-theme .step-kicker {
+      color: var(--mhc2-primary);
+    }
+
+    .step-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .step-body {
+      font-size: 0.94rem;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    .key-molecules-box {
+      background: var(--enzyme-bg);
+      border: 1px solid #fde68a;
+      border-radius: var(--radius-md);
+      padding: 0.9rem 1rem;
+    }
+
+    .key-molecules-box h4 {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #b45309;
+      margin-bottom: 0.5rem;
+    }
+
+    .molecule-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .clinical-note {
+      background: var(--bg-subtle);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1rem;
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      border: 1px solid var(--border-light);
+    }
+
+    .clinical-note strong {
+      color: var(--text-primary);
+    }
+
+    /* ==========================================================================
+       TAB 2: PATHOGEN ROUTER
+       ========================================================================== */
+    .router-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .progress-track {
+      flex: 1;
+      min-width: 200px;
+      height: 10px;
+      background: var(--border-light);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--mhc1-primary), var(--mhc2-primary));
+      width: 0%;
+      transition: width 0.35s ease;
+    }
+
+    .score-pill {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      padding: 0.4rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .scenario-banner {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: white;
+      border-radius: var(--radius-md);
+      padding: 1.35rem 1.5rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .scenario-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+      font-weight: 700;
+    }
+
+    .scenario-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .scenario-desc {
+      font-size: 0.94rem;
+      color: #cbd5e1;
+    }
+
+    .router-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    @media (max-width: 820px) {
+      .router-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .router-col {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+    }
+
+    .router-col h3 {
+      font-size: 0.88rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      margin-bottom: 0.75rem;
+    }
+
+    .choice-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .choice-btn {
+      text-align: left;
+      padding: 0.75rem 0.9rem;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border-light);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: #94a3b8;
+    }
+
+    .choice-btn.selected {
+      border-color: var(--text-primary);
+      background: #f1f5f9;
+      box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.1);
+    }
+
+    .choice-btn.correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+      color: #065f46;
+    }
+
+    .choice-btn.incorrect {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+      color: #991b1b;
+    }
+
+    .feedback-box {
+      display: none;
+      border-radius: var(--radius-md);
+      padding: 1rem 1.2rem;
+      margin-bottom: 1.25rem;
+      font-size: 0.92rem;
+      border: 1px solid transparent;
+    }
+
+    .feedback-box.show {
+      display: block;
+    }
+
+    .feedback-box.success {
+      background: var(--success-bg);
+      border-color: #a7f3d0;
+      color: #065f46;
+    }
+
+    .feedback-box.error {
+      background: var(--danger-bg);
+      border-color: #fecaca;
+      color: #991b1b;
+    }
+
+    /* ==========================================================================
+       TAB 3: MHC DIVERSITY SIMULATOR
+       ========================================================================== */
+    .diversity-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+
+    @media (max-width: 900px) {
+      .diversity-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .chromosome-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      margin: 1rem 0;
+    }
+
+    .chrom-row {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1rem;
+    }
+
+    .chrom-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 0.5rem;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .gene-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .gene-block {
+      flex: 1;
+      min-width: 72px;
+      padding: 0.45rem 0.5rem;
+      border-radius: 6px;
+      text-align: center;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: white;
+    }
+
+    .gene-mhc2 { background: var(--mhc2-primary); }
+    .gene-mhc1 { background: var(--mhc1-primary); }
+
+    .gene-sub {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 500;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+
+    /* Bar Chart */
+    .chart-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      margin-top: 0.75rem;
+    }
+
+    .chart-row {
+      display: grid;
+      grid-template-columns: 64px 1fr 48px;
+      align-items: center;
+      gap: 0.65rem;
+      font-size: 0.82rem;
+    }
+
+    .chart-label {
+      font-weight: 700;
+      color: var(--text-primary);
+      text-align: right;
+    }
+
+    .chart-bar-bg {
+      height: 16px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .chart-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.5s ease;
+    }
+
+    .chart-val {
+      font-weight: 700;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Pathogen Escape Simulator */
+    .sim-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin: 1rem 0 1.25rem;
+    }
+
+    .peptide-display {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      background: var(--bg-subtle);
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-light);
+      margin-bottom: 1rem;
+    }
+
+    .aa-chip {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.88rem;
+      background: var(--bg-card);
+      border: 2px solid var(--border-mid);
+      color: var(--text-primary);
+      transition: all 0.25s ease;
+    }
+
+    .aa-chip.mutated {
+      background: #fef2f2;
+      border-color: var(--danger);
+      color: var(--danger);
+      transform: scale(1.1);
+    }
+
+    .allele-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+
+    @media (max-width: 760px) {
+      .allele-cards {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .allele-card {
+      border: 2px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      background: var(--bg-card);
+      transition: var(--transition);
+    }
+
+    .allele-card.bound {
+      border-color: var(--success);
+      background: var(--success-bg);
+    }
+
+    .allele-card.escaped {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .affinity-meter {
+      height: 10px;
+      background: rgba(15, 23, 42, 0.1);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 0.6rem 0;
+    }
+
+    .affinity-fill {
+      height: 100%;
+      transition: width 0.35s ease;
+    }
+
+    /* ==========================================================================
+       TAB 4: EXAM PREP QUIZ
+       ========================================================================== */
+    .quiz-item {
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+      background: var(--bg-card);
+    }
+
+    .quiz-q {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 0.85rem;
+      color: var(--text-primary);
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+    }
+
+    @media (max-width: 720px) {
+      .quiz-options {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .quiz-opt {
+      text-align: left;
+      padding: 0.7rem 0.9rem;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-light);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .quiz-opt:hover:not(:disabled) {
+      border-color: #94a3b8;
+      background: #e2e8f0;
+    }
+
+    .quiz-opt.correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+      color: #065f46;
+      font-weight: 700;
+    }
+
+    .quiz-opt.wrong {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+      color: #991b1b;
+    }
+
+    .quiz-exp {
+      display: none;
+      margin-top: 0.85rem;
+      padding: 0.8rem 1rem;
+      border-radius: var(--radius-sm);
+      background: #f8fafc;
+      border-left: 3px solid var(--text-primary);
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+    }
+
+    .quiz-exp.show {
+      display: block;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.25rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border-light);
+      background: var(--bg-card);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ======================================================================
+       HEADER & NAVIGATION
+       ====================================================================== -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M12 3v3M12 18v3M3 12h3M18 12h3"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Antigen Processing &amp; Presentation Studio</h1>
+          <p>Interactive Immunology Study Lab &bull; Lecture 2.4</p>
+        </div>
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="Study Modules">
+        <button class="tab-btn active" role="tab" aria-selected="true" data-tab="explorer">
+          <span class="tab-num">1</span> Pathway Explorer
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="router">
+          <span class="tab-num">2</span> Pathogen Router
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="diversity">
+          <span class="tab-num">3</span> MHC Diversity Sim
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="quiz">
+          <span class="tab-num">4</span> Exam Prep Quiz
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- ====================================================================
+         TAB 1: INTERACTIVE PATHWAY EXPLORER
+         ==================================================================== -->
+    <section id="tab-explorer" class="tab-panel active">
+      <div class="pathway-toggle-wrap">
+        <div class="pathway-toggle" role="group" aria-label="Select MHC Pathway">
+          <button id="btn-mode-mhc1" class="toggle-opt active-mhc1">
+            MHC Class I Pathway (Endogenous / Cytosolic)
+          </button>
+          <button id="btn-mode-mhc2" class="toggle-opt">
+            MHC Class II Pathway (Exogenous / Vesicular + Autophagy)
+          </button>
+        </div>
+        <div style="display:flex; gap:0.5rem; align-items:center;">
+          <span class="badge badge-mhc1">MHC I &rarr; CD8+</span>
+          <span class="badge badge-mhc2">MHC II &rarr; CD4+</span>
+          <span class="badge badge-enzyme">Chaperones / Enzymes</span>
+        </div>
+      </div>
+
+      <div class="explorer-grid">
+        <!-- Left: Interactive Cell Diagram -->
+        <div class="card diagram-card">
+          <div class="svg-container">
+            <svg id="cell-svg" viewBox="0 0 720 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactive Cell Diagram of Antigen Processing and Presentation">
+              <defs>
+                <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0d9488" />
+                </marker>
+                <marker id="arrow-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed" />
+                </marker>
+              </defs>
+
+              <!-- Background: Extracellular Space -->
+              <rect x="0" y="0" width="720" height="470" fill="#f8fafc" />
+              <text x="16" y="24" font-size="11" font-weight="700" fill="#64748b" letter-spacing="0.05em">EXTRACELLULAR SPACE</text>
+
+              <!-- Presenting Cell Plasma Membrane -->
+              <path d="M 45 75 C 120 35, 360 35, 455 80 C 510 110, 520 220, 510 330 C 500 420, 390 450, 240 445 C 110 440, 35 390, 30 270 C 25 160, 20 95, 45 75 Z"
+                    fill="#eff6ff" stroke="#64748b" stroke-width="3" />
+              <text x="58" y="420" font-size="11" font-weight="700" fill="#475569">CYTOSOL (Presenting Cell)</text>
+
+              <!-- Nucleus -->
+              <g id="svg-nucleus" class="svg-group">
+                <circle cx="135" cy="240" r="56" fill="#dbeafe" stroke="#3b82f6" stroke-width="2" />
+                <circle cx="135" cy="240" r="36" fill="#bfdbfe" opacity="0.6" />
+                <text x="135" y="244" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">Nucleus</text>
+              </g>
+
+              <!-- Rough ER -->
+              <g id="svg-er" class="svg-group">
+                <path d="M 195 170 C 245 165, 280 200, 280 245 C 280 295, 240 325, 185 320 C 165 318, 165 298, 185 298 C 225 300, 255 278, 255 245 C 255 212, 230 190, 195 192 C 175 193, 175 172, 195 170 Z"
+                      fill="#fef9c3" stroke="#ca8a04" stroke-width="2" />
+                <text x="238" y="335" text-anchor="middle" font-size="11" font-weight="700" fill="#854d0e">Rough ER</text>
+              </g>
+
+              <!-- Golgi Apparatus -->
+              <g id="svg-golgi" class="svg-group">
+                <path d="M 315 205 Q 332 235 315 265" fill="none" stroke="#eab308" stroke-width="7" stroke-linecap="round" />
+                <path d="M 332 200 Q 350 235 332 270" fill="none" stroke="#eab308" stroke-width="7" stroke-linecap="round" />
+                <path d="M 349 208 Q 365 235 349 262" fill="none" stroke="#eab308" stroke-width="6" stroke-linecap="round" />
+                <text x="335" y="286" text-anchor="middle" font-size="11" font-weight="700" fill="#854d0e">Golgi</text>
+              </g>
+
+              <!-- ================= MHC I SPECIFIC ELEMENTS ================= -->
+              <!-- Step 1: Cytosolic Protein + Ubiquitin -->
+              <g id="mhc1-step1" class="svg-group">
+                <path d="M 100 130 C 110 112, 130 112, 135 128 C 140 144, 155 140, 162 125" fill="none" stroke="#dc2626" stroke-width="4" stroke-linecap="round" />
+                <!-- Polyubiquitin chain -->
+                <polygon points="82,126 92,120 92,132" fill="#f59e0b" stroke="#b45309" stroke-width="1" />
+                <polygon points="70,126 80,120 80,132" fill="#f59e0b" stroke="#b45309" stroke-width="1" />
+                <polygon points="58,126 68,120 68,132" fill="#f59e0b" stroke="#b45309" stroke-width="1" />
+                <text x="115" y="106" text-anchor="middle" font-size="10" font-weight="700" fill="#b91c1c">Cytosolic Protein / DRiP</text>
+                <text x="74" y="144" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b45309">Poly-Ub</text>
+              </g>
+
+              <!-- Step 2: Proteasome (19S - 20S - 19S) -->
+              <g id="mhc1-step2" class="svg-group">
+                <rect x="195" y="102" width="14" height="32" rx="5" fill="#0891b2" />
+                <rect x="211" y="98" width="38" height="40" rx="6" fill="#0d9488" />
+                <rect x="251" y="102" width="14" height="32" rx="5" fill="#0891b2" />
+                <text x="230" y="122" text-anchor="middle" font-size="10" font-weight="700" fill="white">20S</text>
+                <text x="202" y="94" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0891b2">19S</text>
+                <text x="258" y="94" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0891b2">19S</text>
+                <text x="230" y="152" text-anchor="middle" font-size="10" font-weight="700" fill="#0f766e">Proteasome</text>
+                <!-- Released peptide fragments -->
+                <circle cx="278" cy="116" r="4" fill="#dc2626" />
+                <circle cx="288" cy="126" r="4" fill="#dc2626" />
+                <circle cx="276" cy="133" r="4" fill="#dc2626" />
+              </g>
+
+              <!-- Step 3: TAP-1 / TAP-2 Transporter -->
+              <g id="mhc1-step3" class="svg-group">
+                <rect x="252" y="176" width="12" height="24" rx="4" fill="#0d9488" stroke="#115e59" stroke-width="1.5" />
+                <rect x="266" y="176" width="12" height="24" rx="4" fill="#0891b2" stroke="#155e75" stroke-width="1.5" />
+                <text x="298" y="186" font-size="10" font-weight="700" fill="#0f766e">TAP-1/2</text>
+                <text x="298" y="198" font-size="9" font-weight="700" fill="#d97706">(ATP)</text>
+                <path d="M 278 142 L 266 172" stroke="#0d9488" stroke-width="2" stroke-dasharray="3,2" marker-end="url(#arrow-teal)" />
+              </g>
+
+              <!-- Step 4 & 5: PLC (Calnexin, Calreticulin, ERp57, Tapasin) + ERAAP -->
+              <g id="mhc1-step4" class="svg-group">
+                <!-- MHC I inside ER -->
+                <rect x="220" y="206" width="16" height="22" rx="3" fill="#0d9488" />
+                <circle cx="228" cy="204" r="4" fill="#dc2626" />
+                <!-- Chaperone halo -->
+                <rect x="214" y="199" width="28" height="34" rx="6" fill="none" stroke="#d97706" stroke-width="2" stroke-dasharray="4,2" />
+                <text x="228" y="246" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b45309">PLC + Calnexin</text>
+              </g>
+
+              <g id="mhc1-step5" class="svg-group">
+                <!-- ERAAP Pacman enzyme -->
+                <path d="M 255 232 A 10 10 0 1 1 264 240 L 255 236 Z" fill="#d97706" />
+                <text x="262" y="256" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b45309">ERAAP (8-11 aa)</text>
+              </g>
+
+              <!-- Step 6: Export Vesicle + Surface MHC I + CD8 T Cell -->
+              <g id="mhc1-step6" class="svg-group">
+                <!-- Secretory vesicle -->
+                <circle cx="425" cy="180" r="18" fill="#ccfbf1" stroke="#0d9488" stroke-width="2" />
+                <rect x="418" y="172" width="14" height="16" rx="2" fill="#0d9488" />
+                <circle cx="425" cy="171" r="3.5" fill="#dc2626" />
+                <path d="M 366 218 L 404 190" stroke="#0d9488" stroke-width="2" marker-end="url(#arrow-teal)" />
+
+                <!-- Surface MHC I -->
+                <rect x="498" y="152" width="26" height="16" rx="3" fill="#0d9488" stroke="#115e59" stroke-width="1.5" />
+                <circle cx="527" cy="160" r="5" fill="#dc2626" />
+                <text x="485" y="144" text-anchor="end" font-size="10.5" font-weight="700" fill="#0f766e">MHC I</text>
+
+                <!-- CD8+ T Cell -->
+                <path d="M 695 95 C 630 85, 580 120, 580 175 C 580 230, 630 265, 695 255 Z" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.5" />
+                <text x="645" y="175" text-anchor="middle" font-size="12" font-weight="700" fill="#0369a1">CD8+ T Cell</text>
+                <text x="645" y="191" text-anchor="middle" font-size="10" font-weight="600" fill="#0369a1">(Cytotoxic)</text>
+
+                <!-- TCR -->
+                <rect x="533" y="152" width="47" height="16" rx="3" fill="#0284c7" />
+                <text x="556" y="146" text-anchor="middle" font-size="10" font-weight="700" fill="#0369a1">TCR</text>
+
+                <!-- CD8 Coreceptor -->
+                <rect x="512" y="174" width="68" height="10" rx="3" fill="#0891b2" />
+                <text x="556" y="198" text-anchor="middle" font-size="10" font-weight="700" fill="#0891b2">CD8</text>
+              </g>
+
+              <!-- ================= MHC II SPECIFIC ELEMENTS ================= -->
+              <!-- Step 1: Endocytosis & Autophagy -->
+              <g id="mhc2-step1" class="svg-group">
+                <!-- Extracellular pathogen entering -->
+                <circle cx="380" cy="44" r="9" fill="#dc2626" />
+                <path d="M 380 56 L 380 88" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#arrow-violet)" />
+                <text x="380" y="28" text-anchor="middle" font-size="10" font-weight="700" fill="#7c3aed">Phago/Pinocytosis / BCR</text>
+
+                <!-- Autophagosome -->
+                <path d="M 110 355 A 20 20 0 1 1 138 375" fill="none" stroke="#4f46e5" stroke-width="5" stroke-linecap="round" />
+                <circle cx="122" cy="360" r="4" fill="#dc2626" />
+                <circle cx="132" cy="366" r="3.5" fill="#dc2626" />
+                <text x="125" y="395" text-anchor="middle" font-size="10" font-weight="700" fill="#4f46e5">Autophagosome</text>
+              </g>
+
+              <!-- Step 2: Acidification & Proteolysis -->
+              <g id="mhc2-step2" class="svg-group">
+                <circle cx="385" cy="128" r="26" fill="#ede9fe" stroke="#7c3aed" stroke-width="2" />
+                <circle cx="378" cy="122" r="4" fill="#dc2626" />
+                <circle cx="392" cy="134" r="4" fill="#dc2626" />
+                <circle cx="376" cy="136" r="3.5" fill="#dc2626" />
+                <!-- V-type H+ ATPase -->
+                <rect x="352" y="122" width="12" height="12" rx="2" fill="#d97706" />
+                <text x="348" y="116" text-anchor="end" font-size="9" font-weight="700" fill="#b45309">H+ ATPase</text>
+                <text x="385" y="166" text-anchor="middle" font-size="10" font-weight="700" fill="#6d28d9">Acidic Endosome / Lysosome</text>
+              </g>
+
+              <!-- Step 3: MHC II + Invariant Chain (Ii) in ER -->
+              <g id="mhc2-step3" class="svg-group">
+                <rect x="218" y="264" width="18" height="22" rx="3" fill="#7c3aed" />
+                <!-- Ii blocking groove -->
+                <path d="M 216 268 L 238 268 L 238 288" fill="none" stroke="#16a34a" stroke-width="4" stroke-linecap="round" />
+                <text x="228" y="302" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803d">MHC II + Ii</text>
+              </g>
+
+              <!-- Step 4: MIIC Vesicle with CLIP -->
+              <g id="mhc2-step4" class="svg-group">
+                <circle cx="320" cy="355" r="28" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2" />
+                <rect x="311" y="346" width="18" height="20" rx="3" fill="#7c3aed" />
+                <rect x="314" y="341" width="12" height="6" rx="2" fill="#d97706" />
+                <text x="320" y="396" text-anchor="middle" font-size="10" font-weight="700" fill="#6d28d9">MIIC (LIP10 &rarr; CLIP)</text>
+              </g>
+
+              <!-- Step 5: HLA-DM Exchange -->
+              <g id="mhc2-step5" class="svg-group">
+                <circle cx="425" cy="340" r="30" fill="#ede9fe" stroke="#4f46e5" stroke-width="2" />
+                <!-- MHC II -->
+                <rect x="408" y="330" width="16" height="20" rx="3" fill="#7c3aed" />
+                <!-- HLA-DM -->
+                <rect x="428" y="330" width="14" height="20" rx="3" fill="#d97706" />
+                <!-- Peptide loading -->
+                <circle cx="416" cy="326" r="4" fill="#dc2626" />
+                <text x="425" y="384" text-anchor="middle" font-size="10" font-weight="700" fill="#b45309">HLA-DM Exchange</text>
+              </g>
+
+              <!-- Step 6: Surface MHC II + CD4 T Cell -->
+              <g id="mhc2-step6" class="svg-group">
+                <path d="M 455 322 L 494 295" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrow-violet)" />
+                <!-- Surface MHC II -->
+                <rect x="498" y="290" width="26" height="16" rx="3" fill="#7c3aed" stroke="#4c1d95" stroke-width="1.5" />
+                <circle cx="527" cy="298" r="5" fill="#dc2626" />
+                <text x="488" y="282" text-anchor="end" font-size="10.5" font-weight="700" fill="#6d28d9">MHC II</text>
+
+                <!-- CD4+ T Cell -->
+                <path d="M 695 235 C 630 225, 580 260, 580 315 C 580 370, 630 405, 695 395 Z" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2.5" />
+                <text x="645" y="315" text-anchor="middle" font-size="12" font-weight="700" fill="#5b21b6">CD4+ T Cell</text>
+                <text x="645" y="331" text-anchor="middle" font-size="10" font-weight="600" fill="#5b21b6">(Helper)</text>
+
+                <!-- TCR -->
+                <rect x="533" y="290" width="47" height="16" rx="3" fill="#4f46e5" />
+                <text x="556" y="284" text-anchor="middle" font-size="10" font-weight="700" fill="#4f46e5">TCR</text>
+
+                <!-- CD4 Coreceptor -->
+                <rect x="512" y="312" width="68" height="10" rx="3" fill="#7c3aed" />
+                <text x="556" y="336" text-anchor="middle" font-size="10" font-weight="700" fill="#7c3aed">CD4</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Step Navigation Controls -->
+          <div class="step-controls">
+            <div style="display:flex; gap:0.5rem;">
+              <button id="btn-prev-step" class="btn">&larr; Prev</button>
+              <button id="btn-next-step" class="btn btn-primary">Next &rarr;</button>
+              <button id="btn-autoplay" class="btn">&#9654; Auto-Play</button>
+            </div>
+            <div id="step-pills" class="step-pills" role="group" aria-label="Step selector">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Molecular Detail Panel -->
+        <div class="card detail-panel">
+          <div id="step-header-box" class="step-header-box">
+            <div id="step-kicker" class="step-kicker">MHC Class I &bull; Step 1 of 6</div>
+            <h3 id="step-title" class="step-title">Protein Origin &amp; Ubiquitination</h3>
+          </div>
+
+          <p id="step-body" class="step-body"></p>
+
+          <div class="key-molecules-box">
+            <h4>Key Molecular Players</h4>
+            <div id="step-molecules" class="molecule-tags"></div>
+          </div>
+
+          <div id="step-note" class="clinical-note"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 2: PATHOGEN ROUTER (CASE-SORTING LAB)
+         ==================================================================== -->
+    <section id="tab-router" class="tab-panel">
+      <div class="card">
+        <div class="section-header">
+          <h2>Pathogen Router: Interactive Case-Sorting Lab</h2>
+          <p>Route each immunological antigen to its correct processing compartment, MHC class, and responding T-cell coreceptor.</p>
+        </div>
+
+        <div class="router-topbar">
+          <div class="progress-track" aria-label="Progress">
+            <div id="router-progress" class="progress-fill"></div>
+          </div>
+          <div id="router-counter" class="score-pill">Case 1 of 6</div>
+          <div id="router-score" class="score-pill">Score: 0 / 6</div>
+        </div>
+
+        <div class="scenario-banner">
+          <span class="scenario-label" id="scenario-num">Scenario 1</span>
+          <div class="scenario-title" id="scenario-title"></div>
+          <div class="scenario-desc" id="scenario-desc"></div>
+        </div>
+
+        <div class="router-grid">
+          <div class="router-col">
+            <h3>A. Processing Compartment</h3>
+            <div id="choices-comp" class="choice-list"></div>
+          </div>
+          <div class="router-col">
+            <h3>B. MHC Molecule</h3>
+            <div id="choices-mhc" class="choice-list"></div>
+          </div>
+          <div class="router-col">
+            <h3>C. Responding T Cell &amp; Outcome</h3>
+            <div id="choices-tcell" class="choice-list"></div>
+          </div>
+        </div>
+
+        <div id="router-feedback" class="feedback-box"></div>
+
+        <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+          <button id="btn-check-route" class="btn btn-primary">Check Pathway</button>
+          <button id="btn-next-route" class="btn" style="display:none;">Next Scenario &rarr;</button>
+          <button id="btn-restart-route" class="btn" style="display:none;">Restart Lab</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 3: MHC DIVERSITY SIMULATOR
+         ==================================================================== -->
+    <section id="tab-diversity" class="tab-panel">
+      <div class="diversity-grid">
+        <!-- Polygeny & Codominance Card -->
+        <div class="card">
+          <div class="section-header" style="margin-bottom:0.75rem;">
+            <h2>Polygeny &amp; Codominant Haplotypes</h2>
+            <p>Each individual inherits one maternal and one paternal MHC haplotype, expressing at least <strong>3 MHC Class I</strong> and <strong>3 MHC Class II</strong> genes codominantly.</p>
+          </div>
+
+          <div class="chromosome-wrap" id="haplotype-display">
+            <!-- Populated by JS -->
+          </div>
+
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.75rem; margin-top:0.75rem;">
+            <span style="font-size:0.84rem; color:var(--text-secondary);">
+              <strong>Codominance:</strong> Both maternal &amp; paternal alleles are expressed equally on the cell surface.
+            </span>
+            <button id="btn-new-haplotype" class="btn btn-primary">Generate New Individual</button>
+          </div>
+        </div>
+
+        <!-- Human MHC Allele Counts Bar Chart -->
+        <div class="card">
+          <div class="section-header" style="margin-bottom:0.5rem;">
+            <h2>Extreme Polymorphism in Human MHC</h2>
+            <p>Number of known alleles per locus (Lecture 2.4 data). MHC genes are the most polymorphic genes known.</p>
+          </div>
+          <div id="allele-chart" class="chart-list">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Pathogen Mutation Escape Simulator -->
+      <div class="card">
+        <div class="section-header" style="margin-bottom:0.5rem;">
+          <h2>Pathogen Mutation Escape Simulator</h2>
+          <p>Why do MHC alleles differ by <strong>up to 20 amino acids</strong> instead of the usual 1–2? Toggle the polymorphism model and mutate the pathogen peptide to see the impact on binding and population survival.</p>
+        </div>
+
+        <div class="sim-controls">
+          <div class="pathway-toggle" role="group" aria-label="Polymorphism Model">
+            <button id="btn-sim-low" class="toggle-opt active-mhc1">Low Polymorphism (1–2 aa diff)</button>
+            <button id="btn-sim-real" class="toggle-opt">Real MHC Polymorphism (up to 20 aa diff)</button>
+          </div>
+          <div style="display:flex; gap:0.6rem;">
+            <button id="btn-mutate" class="btn btn-mhc2">&#9889; Mutate Pathogen Peptide</button>
+            <button id="btn-reset-sim" class="btn">Reset Peptide</button>
+          </div>
+        </div>
+
+        <div class="peptide-display">
+          <span style="font-size:0.82rem; font-weight:700; color:var(--text-secondary); margin-right:0.5rem;">PATHOGEN PEPTIDE (9 aa):</span>
+          <div id="peptide-seq" style="display:flex; gap:0.35rem; flex-wrap:wrap;"></div>
+          <span id="mutation-count" class="badge badge-enzyme" style="margin-left:auto;">Mutations: 0</span>
+        </div>
+
+        <div id="allele-cards" class="allele-cards">
+          <!-- Populated by JS -->
+        </div>
+
+        <div id="sim-summary" class="clinical-note" style="margin-top:1rem;"></div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 4: EXAM PREP QUIZ
+         ==================================================================== -->
+    <section id="tab-quiz" class="tab-panel">
+      <div class="card">
+        <div class="router-topbar" style="margin-bottom:1.25rem;">
+          <div class="section-header" style="margin-bottom:0;">
+            <h2>Exam Prep Quiz: Active Recall</h2>
+            <p>10 high-yield college-level questions grounded in Lecture 2.4.</p>
+          </div>
+          <div style="display:flex; gap:0.75rem; align-items:center;">
+            <div id="quiz-score" class="score-pill">Score: 0 / 10</div>
+            <button id="btn-reset-quiz" class="btn">Reset Quiz</button>
+          </div>
+        </div>
+
+        <div id="quiz-container">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Antigen Processing &amp; Presentation Studio &bull; Self-contained Educational Web App &bull; Ready for GitHub Pages
+  </footer>
+
+  <!-- ======================================================================
+       JAVASCRIPT APPLICATION LOGIC
+       ====================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ====================================================================
+         TAB NAVIGATION
+         ==================================================================== */
+      const tabBtns = document.querySelectorAll('.tab-btn');
+      const tabPanels = document.querySelectorAll('.tab-panel');
+
+      tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.tab;
+          tabBtns.forEach(b => {
+            b.classList.toggle('active', b === btn);
+            b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
+          });
+          tabPanels.forEach(panel => {
+            panel.classList.toggle('active', panel.id === `tab-${target}`);
+          });
+        });
+      });
+
+      /* ====================================================================
+         TAB 1: PATHWAY EXPLORER DATA & LOGIC
+         ==================================================================== */
+      const pathways = {
+        mhc1: [
+          {
+            title: 'Protein Origin & Ubiquitination',
+            body: 'Cytosolic proteins—including viral proteins, >70% normal cellular proteins, and <30% DRiPs (Defective Ribosomal Products)—are tagged with chains of polyubiquitin. Ubiquitin is a small protein present in almost all eukaryotic cells; binding ubiquitin can alter cellular location, promote or prevent protein interactions, or signal degradation.',
+            molecules: ['Polyubiquitin', 'DRiPs (<30%)', 'Viral / Cytosolic Proteins'],
+            note: '<strong>Key Concept:</strong> Because DRiPs are degraded rapidly after synthesis, infected cells can present viral peptides on MHC I very quickly—even before full viral assembly.',
+            highlight: ['mhc1-step1']
+          },
+          {
+            title: 'Proteasome Degradation',
+            body: 'Polyubiquitinated proteins are recognized and bound by the two 19S regulatory caps (each made of up to 19 subunits) of the cytosolic proteasome. The protein is unfolded and threaded into the 20S catalytic core (28 subunits arranged in αββα rings), releasing short peptide fragments into the cytosol.',
+            molecules: ['20S Catalytic Core (28 subunits)', '19S Regulatory Caps (2x)', 'Cytosolic Peptides'],
+            note: '<strong>Structure Tip:</strong> One 20S central unit + two 19S regulatory caps = the functional cytosolic proteasome.',
+            highlight: ['mhc1-step2']
+          },
+          {
+            title: 'TAP Transport into the ER',
+            body: 'MHC Class I molecules are synthesized in the rough ER and are never exposed to the cytosol. Therefore, cytosolic peptides (typically 8–16 amino acids long) are actively pumped into the ER lumen by the TAP-1/TAP-2 heterodimer (Transporters Associated with Antigen Processing), which uses ATP hydrolysis via its cytosolic ABC domain.',
+            molecules: ['TAP-1 / TAP-2 Heterodimer', 'ABC Domain (ATP)', '8–16 aa Peptides'],
+            note: '<strong>Membrane Topology:</strong> TAP-1 and TAP-2 span the ER membrane with hydrophobic transmembrane domains and cytosolic ATP-binding cassettes.',
+            highlight: ['mhc1-step3', 'svg-er']
+          },
+          {
+            title: 'MHC I Folding & PLC Assembly',
+            body: 'Inside the ER, partly folded MHC Class I α heavy chains bind to the chaperone calnexin until β2-microglobulin (β2m) binds. The α:β2m complex is then released from calnexin and joins the Peptide-Loading Complex (PLC)—consisting of calreticulin, ERp57, tapasin, and TAP-1/2.',
+            molecules: ['Calnexin', 'β2-microglobulin (β2m)', 'Calreticulin', 'ERp57', 'Tapasin', 'PLC'],
+            note: '<strong>Adaptive Immunity Link:</strong> Calnexin is a master chaperone that also assists in the folding of MHC Class II, immunoglobulins (Ig), and the TCR.',
+            highlight: ['mhc1-step4', 'svg-er']
+          },
+          {
+            title: 'ERAAP Trimming & Peptide Loading',
+            body: 'MHC Class I generally binds peptides of 8–11 amino acids. Peptides delivered by TAP that are too long are trimmed by ERAAP (ER aminopeptidase associated with antigen processing). If a loaded peptide does not form a strong interaction, it is removed and replaced. High-affinity binding completes MHC I folding and releases it from the PLC.',
+            molecules: ['ERAAP', '8–11 aa Peptides', 'Peptide Editing'],
+            note: '<strong>Quality Control:</strong> MHC Class I is retained in the ER and released only after binding a stable, high-affinity peptide.',
+            highlight: ['mhc1-step5', 'mhc1-step4', 'svg-er']
+          },
+          {
+            title: 'Surface Presentation to CD8+ T Cells',
+            body: 'The stable MHC I:peptide complex travels via the Golgi and secretory vesicles to the plasma membrane of any nucleated cell. Full recognition requires both the TCR and the CD8 coreceptor on effector CD8+ T cells, triggering target cell death to eliminate intracellular (e.g., viral) pathogens.',
+            molecules: ['MHC I:Peptide', 'TCR', 'CD8 Coreceptor', 'Interferons'],
+            note: '<strong>Regulation:</strong> Interferons can upregulate the expression of MHC molecules as well as proteins involved in antigen processing (such as TAP and proteasome subunits).',
+            highlight: ['mhc1-step6', 'svg-golgi']
+          }
+        ],
+        mhc2: [
+          {
+            title: 'Antigen Uptake & Autophagy',
+            body: 'MHC Class II samples the endosomal/vesicular compartment. Extracellular pathogens enter via phagocytosis (e.g., Dectin-1 engaging fungal cell walls), soluble proteins/toxins via pinocytosis/micropinocytosis, and specific antigens via receptor-mediated endocytosis (B-cell surface Ig). Self cytosolic proteins and damaged organelles also enter via autophagy (autophagosomes).',
+            molecules: ['Phagocytosis (Dectin-1)', 'Micropinocytosis', 'BCR Endocytosis', 'Autophagosome'],
+            note: '<strong>Autophagy Exception:</strong> Although autophagic proteins originate in the cytosol, they are delivered into the endosomal compartment and therefore loaded onto MHC Class II.',
+            highlight: ['mhc2-step1']
+          },
+          {
+            title: 'Acidification & Proteolysis',
+            body: 'In early endosomes of neutral pH, endosomal proteases are inactive. As vesicles mature, V-type H+ ATPases pump protons into the lumen, acidifying the compartment and activating proteases. Fusion with lysosomes completes digestion of proteins into peptide fragments.',
+            molecules: ['V-type H+ ATPase', 'Acidic pH', 'Endosomal Proteases', 'Lysosome'],
+            note: '<strong>Pathogen Compartments:</strong> Both intravesicular pathogens (in macrophages) and extracellular antigens/toxins (in B cells/APCs) are degraded in low-pH endocytic vesicles.',
+            highlight: ['mhc2-step2']
+          },
+          {
+            title: 'MHC II Synthesis & Invariant Chain (Ii)',
+            body: 'Like MHC I, MHC Class II is synthesized in the rough ER. To prevent premature binding of ER peptides or misfolded proteins, a membrane protein called the Invariant Chain (Ii) binds directly into the MHC II peptide-binding groove. The cytosolic tail of Ii acts as a trafficking tag directing MHC II to acidified endosomes.',
+            molecules: ['MHC Class II (α:β)', 'Invariant Chain (Ii)', 'Trafficking Tag'],
+            note: '<strong>Dual Role of Ii:</strong> (1) Blocks the MHC II groove in the ER, and (2) guides the complex to the endosomal/MIIC pathway.',
+            highlight: ['mhc2-step3', 'svg-er']
+          },
+          {
+            title: 'Ii Cleavage to CLIP in MIIC',
+            body: 'Inside the acidified endosome (MHC Class II compartment, or MIIC), activated proteases cleave the Invariant Chain sequentially—passing through the membrane-bound intermediate LIP10—until only a short peptide fragment called CLIP (class II-associated invariant chain peptide) remains bound in the groove.',
+            molecules: ['MIIC', 'LIP10 Intermediate', 'CLIP'],
+            note: '<strong>Still Blocked:</strong> While CLIP sits in the binding groove, endocytosed pathogen peptides still cannot bind to MHC Class II.',
+            highlight: ['mhc2-step4']
+          },
+          {
+            title: 'HLA-DM Catalyzed Peptide Exchange',
+            body: 'Acidified endosomes contain an MHC II-like protein called HLA-DM. HLA-DM binds to MHC II:CLIP, catalyzes the release of CLIP, and stabilizes MHC II in an open conformation. High-affinity endosomal peptides can now bind into the groove, which triggers the release of HLA-DM.',
+            molecules: ['HLA-DM', 'CLIP Release', 'High-Affinity Peptide'],
+            note: '<strong>Peptide Editing:</strong> HLA-DM ensures that only strongly bound, stable peptides are selected for presentation at the cell surface.',
+            highlight: ['mhc2-step5']
+          },
+          {
+            title: 'Surface Presentation to CD4+ T Cells',
+            body: 'The stable MHC II:peptide complex is transported to the plasma membrane. Engagement by the TCR and CD4 coreceptor activates effector CD4+ helper T cells. This activates macrophages to kill intravesicular bacteria/parasites, or activates B cells to secrete immunoglobulins (Ig) against extracellular pathogens and toxins.',
+            molecules: ['MHC II:Peptide', 'TCR', 'CD4 Coreceptor', 'Macrophage / B-Cell Activation'],
+            note: '<strong>Cell-Specific Outcome:</strong> Unlike MHC I (which triggers target cell death), MHC II presentation activates professional APCs to amplify the overall immune response.',
+            highlight: ['mhc2-step6']
+          }
+        ]
+      };
+
+      let currentMode = 'mhc1';
+      let currentStep = 0;
+      let autoPlayTimer = null;
+
+      const btnMode1 = document.getElementById('btn-mode-mhc1');
+      const btnMode2 = document.getElementById('btn-mode-mhc2');
+      const btnPrev = document.getElementById('btn-prev-step');
+      const btnNext = document.getElementById('btn-next-step');
+      const btnAuto = document.getElementById('btn-autoplay');
+      const stepPillsEl = document.getElementById('step-pills');
+      const stepHeaderBox = document.getElementById('step-header-box');
+      const stepKicker = document.getElementById('step-kicker');
+      const stepTitle = document.getElementById('step-title');
+      const stepBody = document.getElementById('step-body');
+      const stepMolecules = document.getElementById('step-molecules');
+      const stepNote = document.getElementById('step-note');
+
+      const allSvgGroups = [
+        'mhc1-step1', 'mhc1-step2', 'mhc1-step3', 'mhc1-step4', 'mhc1-step5', 'mhc1-step6',
+        'mhc2-step1', 'mhc2-step2', 'mhc2-step3', 'mhc2-step4', 'mhc2-step5', 'mhc2-step6',
+        'svg-nucleus', 'svg-er', 'svg-golgi'
+      ];
+
+      function renderExplorer() {
+        const steps = pathways[currentMode];
+        const data = steps[currentStep];
+        const isMhc1 = currentMode === 'mhc1';
+
+        // Toggle buttons styling
+        btnMode1.className = 'toggle-opt' + (isMhc1 ? ' active-mhc1' : '');
+        btnMode2.className = 'toggle-opt' + (!isMhc1 ? ' active-mhc2' : '');
+
+        // Detail panel
+        stepHeaderBox.className = 'step-header-box' + (isMhc1 ? '' : ' mhc2-theme');
+        stepKicker.textContent = `${isMhc1 ? 'MHC Class I Pathway' : 'MHC Class II Pathway'} • Step ${currentStep + 1} of ${steps.length}`;
+        stepTitle.textContent = data.title;
+        stepBody.textContent = data.body;
+        stepNote.innerHTML = data.note;
+
+        stepMolecules.innerHTML = data.molecules
+          .map(m => `<span class="badge badge-enzyme">${m}</span>`)
+          .join('');
+
+        // Step pills
+        stepPillsEl.innerHTML = steps.map((_, idx) => {
+          const activeClass = idx === currentStep ? (isMhc1 ? ' active-mhc1' : ' active-mhc2') : '';
+          return `<button class="step-pill${activeClass}" data-idx="${idx}" aria-label="Go to step ${idx + 1}">${idx + 1}</button>`;
+        }).join('');
+
+        stepPillsEl.querySelectorAll('.step-pill').forEach(pill => {
+          pill.addEventListener('click', () => {
+            stopAutoPlay();
+            currentStep = Number(pill.dataset.idx);
+            renderExplorer();
+          });
+        });
+
+        // Prev/Next state
+        btnPrev.disabled = currentStep === 0;
+        btnNext.disabled = currentStep === steps.length - 1;
+
+        // SVG highlighting
+        allSvgGroups.forEach(id => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          const isOtherPathway = (isMhc1 && id.startsWith('mhc2-')) || (!isMhc1 && id.startsWith('mhc1-'));
+          el.style.display = isOtherPathway ? 'none' : 'inline';
+
+          el.classList.remove('svg-dim', 'svg-active', 'svg-active-mhc2');
+          if (!isOtherPathway) {
+            if (data.highlight.includes(id)) {
+              el.classList.add(isMhc1 ? 'svg-active' : 'svg-active-mhc2');
+            } else if (!['svg-nucleus', 'svg-er', 'svg-golgi'].includes(id)) {
+              el.classList.add('svg-dim');
+            }
+          }
+        });
+      }
+
+      function stopAutoPlay() {
+        if (autoPlayTimer) {
+          clearInterval(autoPlayTimer);
+          autoPlayTimer = null;
+          btnAuto.innerHTML = '&#9654; Auto-Play';
+        }
+      }
+
+      btnMode1.addEventListener('click', () => {
+        stopAutoPlay();
+        currentMode = 'mhc1';
+        currentStep = 0;
+        renderExplorer();
+      });
+
+      btnMode2.addEventListener('click', () => {
+        stopAutoPlay();
+        currentMode = 'mhc2';
+        currentStep = 0;
+        renderExplorer();
+      });
+
+      btnPrev.addEventListener('click', () => {
+        stopAutoPlay();
+        if (currentStep > 0) {
+          currentStep--;
+          renderExplorer();
+        }
+      });
+
+      btnNext.addEventListener('click', () => {
+        stopAutoPlay();
+        if (currentStep < pathways[currentMode].length - 1) {
+          currentStep++;
+          renderExplorer();
+        }
+      });
+
+      btnAuto.addEventListener('click', () => {
+        if (autoPlayTimer) {
+          stopAutoPlay();
+        } else {
+          btnAuto.innerHTML = '&#9724; Pause';
+          autoPlayTimer = setInterval(() => {
+            if (currentStep < pathways[currentMode].length - 1) {
+              currentStep++;
+            } else {
+              currentStep = 0;
+            }
+            renderExplorer();
+          }, 3200);
+        }
+      });
+
+      renderExplorer();
+
+      /* ====================================================================
+         TAB 2: PATHOGEN ROUTER (CASE-SORTING LAB)
+         ==================================================================== */
+      const routerCases = [
+        {
+          title: 'Replicating Influenza Virus in a Lung Epithelial Cell',
+          desc: 'Influenza virus has hijacked the host cell ribosomes and is actively synthesizing viral proteins in the cytoplasm of an epithelial cell.',
+          comp: 'Cytosol (Proteasome)',
+          mhc: 'MHC Class I',
+          tcell: 'CD8+ T Cell → Target Cell Death',
+          exp: 'Viral proteins synthesized in the cytosol are ubiquitinated, degraded by the proteasome, transported via TAP into the ER, and loaded onto MHC Class I to activate cytotoxic CD8+ T cells.'
+        },
+        {
+          title: 'Fungal Cell Wall Engaged by Dectin-1 on a Macrophage',
+          desc: 'A macrophage uses its Dectin-1 receptor to recognize and engulf an extracellular fungal pathogen via phagocytosis.',
+          comp: 'Endocytic Vesicle (Low pH)',
+          mhc: 'MHC Class II',
+          tcell: 'CD4+ T Cell → Macrophage Activation',
+          exp: 'Phagocytosed fungal antigens enter acidified endosomes/phagolysosomes, are cleaved by acid-activated proteases, and loaded onto MHC Class II (via HLA-DM) to activate CD4+ helper T cells.'
+        },
+        {
+          title: 'Soluble Bacterial Toxin Captured by B-Cell Surface Ig',
+          desc: 'A circulating bacterial toxin binds to surface immunoglobulins (BCR) on a B cell and is internalized by receptor-mediated endocytosis.',
+          comp: 'Endocytic Vesicle (Low pH)',
+          mhc: 'MHC Class II',
+          tcell: 'CD4+ T Cell → B-Cell Activation (Ig Secretion)',
+          exp: 'Antigens internalized by receptor-mediated endocytosis on B cells enter low-pH endocytic vesicles and are presented on MHC Class II to effector CD4+ T cells, stimulating Ig secretion.'
+        },
+        {
+          title: 'Damaged Mitochondria Recycled via Autophagy',
+          desc: 'An antigen-presenting cell engulfs its own aged, damaged mitochondria into an autophagosome that fuses with lysosomes.',
+          comp: 'Autophagosome / Endosomal Compartment',
+          mhc: 'MHC Class II',
+          tcell: 'CD4+ T Cell → Self-Antigen Sampling',
+          exp: 'Even though these proteins originated in the cytosol, autophagy delivers them into the endosomal/lysosomal compartment, where peptides are sampled and loaded onto MHC Class II.'
+        },
+        {
+          title: 'Defective Ribosomal Products (DRiPs) in the Cytosol',
+          desc: 'Misfolded, newly synthesized proteins (<30% of ribosomal output) are rapidly polyubiquitinated in the cytosol of a nucleated cell.',
+          comp: 'Cytosol (Proteasome)',
+          mhc: 'MHC Class I',
+          tcell: 'CD8+ T Cell → Cytosolic Surveillance',
+          exp: 'DRiPs are degraded by the cytosolic proteasome and pumped into the ER by TAP-1/2 for MHC Class I loading, allowing rapid CD8+ T-cell surveillance.'
+        },
+        {
+          title: 'Intravesicular Bacteria Living Inside a Macrophage Vesicle',
+          desc: 'Intracellular bacteria survive inside the endocytic vesicles of a macrophage rather than escaping into the cytosol.',
+          comp: 'Endocytic Vesicle (Low pH)',
+          mhc: 'MHC Class II',
+          tcell: 'CD4+ T Cell → Macrophage Activation',
+          exp: 'Because the bacteria reside in intravesicular compartments, their degraded peptides bind MHC Class II and activate effector CD4+ T cells, which in turn activate the macrophage to kill the bacteria.'
+        }
+      ];
+
+      const compOptions = [
+        'Cytosol (Proteasome)',
+        'Endocytic Vesicle (Low pH)',
+        'Autophagosome / Endosomal Compartment'
+      ];
+      const mhcOptions = ['MHC Class I', 'MHC Class II'];
+      const tcellOptions = [
+        'CD8+ T Cell → Target Cell Death',
+        'CD8+ T Cell → Cytosolic Surveillance',
+        'CD4+ T Cell → Macrophage Activation',
+        'CD4+ T Cell → B-Cell Activation (Ig Secretion)',
+        'CD4+ T Cell → Self-Antigen Sampling'
+      ];
+
+      let routerIdx = 0;
+      let routerScore = 0;
+      let routerSel = { comp: null, mhc: null, tcell: null };
+      let routerChecked = false;
+
+      const elProgress = document.getElementById('router-progress');
+      const elCounter = document.getElementById('router-counter');
+      const elScore = document.getElementById('router-score');
+      const elScenNum = document.getElementById('scenario-num');
+      const elScenTitle = document.getElementById('scenario-title');
+      const elScenDesc = document.getElementById('scenario-desc');
+      const elComp = document.getElementById('choices-comp');
+      const elMhc = document.getElementById('choices-mhc');
+      const elTcell = document.getElementById('choices-tcell');
+      const elFeedback = document.getElementById('router-feedback');
+      const btnCheckRoute = document.getElementById('btn-check-route');
+      const btnNextRoute = document.getElementById('btn-next-route');
+      const btnRestartRoute = document.getElementById('btn-restart-route');
+
+      function renderRouter() {
+        const c = routerCases[routerIdx];
+        routerSel = { comp: null, mhc: null, tcell: null };
+        routerChecked = false;
+
+        elProgress.style.width = `${((routerIdx) / routerCases.length) * 100}%`;
+        elCounter.textContent = `Case ${routerIdx + 1} of ${routerCases.length}`;
+        elScore.textContent = `Score: ${routerScore} / ${routerCases.length}`;
+        elScenNum.textContent = `Scenario ${routerIdx + 1}`;
+        elScenTitle.textContent = c.title;
+        elScenDesc.textContent = c.desc;
+
+        elFeedback.className = 'feedback-box';
+        elFeedback.innerHTML = '';
+        btnCheckRoute.style.display = 'inline-flex';
+        btnNextRoute.style.display = 'none';
+        btnRestartRoute.style.display = 'none';
+
+        buildChoiceGroup(elComp, compOptions, 'comp');
+        buildChoiceGroup(elMhc, mhcOptions, 'mhc');
+        buildChoiceGroup(elTcell, tcellOptions, 'tcell');
+      }
+
+      function buildChoiceGroup(container, options, key) {
+        container.innerHTML = options.map(opt =>
+          `<button class="choice-btn" data-val="${opt}">${opt}</button>`
+        ).join('');
+        container.querySelectorAll('.choice-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (routerChecked) return;
+            routerSel[key] = btn.dataset.val;
+            container.querySelectorAll('.choice-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+          });
+        });
+      }
+
+      btnCheckRoute.addEventListener('click', () => {
+        if (!routerSel.comp || !routerSel.mhc || !routerSel.tcell) {
+          elFeedback.className = 'feedback-box show error';
+          elFeedback.innerHTML = '<strong>Incomplete Selection:</strong> Please choose an option in all three columns (A, B, and C) before checking.';
+          return;
+        }
+
+        routerChecked = true;
+        const c = routerCases[routerIdx];
+        const compOk = routerSel.comp === c.comp;
+        const mhcOk = routerSel.mhc === c.mhc;
+        const tcellOk = routerSel.tcell === c.tcell;
+        const allOk = compOk && mhcOk && tcellOk;
+
+        if (allOk) routerScore++;
+        elScore.textContent = `Score: ${routerScore} / ${routerCases.length}`;
+        elProgress.style.width = `${((routerIdx + 1) / routerCases.length) * 100}%`;
+
+        markColumn(elComp, routerSel.comp, c.comp);
+        markColumn(elMhc, routerSel.mhc, c.mhc);
+        markColumn(elTcell, routerSel.tcell, c.tcell);
+
+        elFeedback.className = `feedback-box show ${allOk ? 'success' : 'error'}`;
+        elFeedback.innerHTML = `<strong>${allOk ? 'Correct Pathway!' : 'Not Quite Right:'}</strong> ${c.exp}`;
+
+        btnCheckRoute.style.display = 'none';
+        if (routerIdx < routerCases.length - 1) {
+          btnNextRoute.style.display = 'inline-flex';
+        } else {
+          btnRestartRoute.style.display = 'inline-flex';
+        }
+      });
+
+      function markColumn(container, selected, correct) {
+        container.querySelectorAll('.choice-btn').forEach(btn => {
+          btn.disabled = true;
+          const val = btn.dataset.val;
+          if (val === correct) btn.classList.add('correct');
+          else if (val === selected && selected !== correct) btn.classList.add('incorrect');
+        });
+      }
+
+      btnNextRoute.addEventListener('click', () => {
+        routerIdx++;
+        renderRouter();
+      });
+
+      btnRestartRoute.addEventListener('click', () => {
+        routerIdx = 0;
+        routerScore = 0;
+        renderRouter();
+      });
+
+      renderRouter();
+
+      /* ====================================================================
+         TAB 3: MHC DIVERSITY SIMULATOR
+         ==================================================================== */
+      const alleleData = [
+        { locus: 'HLA-B', count: 4962, cls: 'mhc1' },
+        { locus: 'HLA-A', count: 4064, cls: 'mhc1' },
+        { locus: 'HLA-C', count: 3831, cls: 'mhc1' },
+        { locus: 'DRB',   count: 1908, cls: 'mhc2' },
+        { locus: 'DQB1',  count: 878,  cls: 'mhc2' },
+        { locus: 'DPB1',  count: 728,  cls: 'mhc2' },
+        { locus: 'DQA1',  count: 36,   cls: 'mhc2' },
+        { locus: 'DPA1',  count: 32,   cls: 'mhc2' },
+        { locus: 'DRA',   count: 2,    cls: 'mhc2' }
+      ];
+
+      // Render Allele Bar Chart
+      const chartEl = document.getElementById('allele-chart');
+      const maxCount = 4962;
+      chartEl.innerHTML = alleleData.map(d => {
+        const pct = Math.max(2, (d.count / maxCount) * 100);
+        const color = d.cls === 'mhc1' ? 'var(--mhc1-primary)' : 'var(--mhc2-primary)';
+        return `
+          <div class="chart-row">
+            <div class="chart-label">${d.locus}</div>
+            <div class="chart-bar-bg">
+              <div class="chart-bar-fill" style="width:${pct}%; background:${color};"></div>
+            </div>
+            <div class="chart-val">${d.count.toLocaleString()}</div>
+          </div>
+        `;
+      }).join('');
+
+      // Haplotype Generator
+      function randAllele(prefix, max) {
+        const n = Math.floor(Math.random() * max) + 1;
+        return `${prefix}*${String(n).padStart(2, '0')}`;
+      }
+
+      function renderHaplotype() {
+        const hapEl = document.getElementById('haplotype-display');
+        const rows = [
+          { label: 'Maternal Chromosome Haplotype', tag: 'Chr 6 (Mom)' },
+          { label: 'Paternal Chromosome Haplotype', tag: 'Chr 6 (Dad)' }
+        ];
+
+        hapEl.innerHTML = rows.map(r => `
+          <div class="chrom-row">
+            <div class="chrom-label">
+              <span>${r.label}</span>
+              <span>${r.tag}</span>
+            </div>
+            <div class="gene-strip">
+              <div class="gene-block gene-mhc2">HLA-DP<span class="gene-sub">${randAllele('DPB1', 72)}</span></div>
+              <div class="gene-block gene-mhc2">HLA-DQ<span class="gene-sub">${randAllele('DQB1', 87)}</span></div>
+              <div class="gene-block gene-mhc2">HLA-DR<span class="gene-sub">${randAllele('DRB1', 99)}</span></div>
+              <div class="gene-block gene-mhc1">HLA-B<span class="gene-sub">${randAllele('B', 95)}</span></div>
+              <div class="gene-block gene-mhc1">HLA-C<span class="gene-sub">${randAllele('C', 88)}</span></div>
+              <div class="gene-block gene-mhc1">HLA-A<span class="gene-sub">${randAllele('A', 90)}</span></div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('btn-new-haplotype').addEventListener('click', renderHaplotype);
+      renderHaplotype();
+
+      // Pathogen Mutation Escape Simulator
+      const basePeptide = ['G', 'I', 'L', 'G', 'F', 'V', 'F', 'T', 'L'];
+      const aminoAcids = ['A', 'R', 'N', 'D', 'K', 'E', 'S', 'Y', 'W', 'P', 'H', 'Q'];
+      let currentPeptide = [...basePeptide];
+      let mutatedPositions = new Set();
+      let simMode = 'low'; // 'low' (1-2 aa diff) or 'real' (up to 20 aa diff)
+
+      const btnSimLow = document.getElementById('btn-sim-low');
+      const btnSimReal = document.getElementById('btn-sim-real');
+      const btnMutate = document.getElementById('btn-mutate');
+      const btnResetSim = document.getElementById('btn-reset-sim');
+      const peptideSeqEl = document.getElementById('peptide-seq');
+      const mutCountEl = document.getElementById('mutation-count');
+      const alleleCardsEl = document.getElementById('allele-cards');
+      const simSummaryEl = document.getElementById('sim-summary');
+
+      function renderSim() {
+        btnSimLow.className = 'toggle-opt' + (simMode === 'low' ? ' active-mhc1' : '');
+        btnSimReal.className = 'toggle-opt' + (simMode === 'real' ? ' active-mhc2' : '');
+
+        peptideSeqEl.innerHTML = currentPeptide.map((aa, i) =>
+          `<span class="aa-chip${mutatedPositions.has(i) ? ' mutated' : ''}">${aa}</span>`
+        ).join('');
+
+        mutCountEl.textContent = `Mutations: ${mutatedPositions.size}`;
+
+        const m = mutatedPositions.size;
+        let alleles;
+
+        if (simMode === 'low') {
+          // Low polymorphism: all 3 alleles have nearly identical binding grooves (1-2 aa diff)
+          // Even 1-2 mutations drop affinity drastically across ALL alleles
+          const drop = m * 34;
+          alleles = [
+            { name: 'Allele A1 (Anchor P2/P9)', diff: 'Baseline', aff: Math.max(8, 92 - drop) },
+            { name: 'Allele A2 (1 aa diff)',    diff: '1 aa diff', aff: Math.max(10, 88 - drop) },
+            { name: 'Allele A3 (2 aa diff)',    diff: '2 aa diff', aff: Math.max(12, 85 - drop) }
+          ];
+        } else {
+          // Real MHC polymorphism: up to 20 aa difference -> distinct anchor preferences!
+          // Mutating one anchor may weaken one allele, but another allele still binds strongly.
+          const aff1 = Math.max(15, 92 - (mutatedPositions.has(1) ? 45 : 0) - (mutatedPositions.has(8) ? 35 : 0) - m * 5);
+          const aff2 = Math.max(20, 74 + (mutatedPositions.has(1) ? 14 : 0) - (mutatedPositions.has(4) ? 35 : 0) + (m > 0 ? 8 : 0));
+          const aff3 = Math.max(25, 68 + (mutatedPositions.has(8) ? 18 : 0) + (mutatedPositions.has(2) ? 12 : 0) - (mutatedPositions.has(6) ? 25 : 0));
+          alleles = [
+            { name: 'HLA-A*02 (Hydrophobic P2)', diff: 'Baseline', aff: Math.min(96, aff1) },
+            { name: 'HLA-B*27 (Basic P2/P5)',    diff: '16 aa diff', aff: Math.min(96, aff2) },
+            { name: 'HLA-C*07 (Aromatic P3/P9)', diff: '19 aa diff', aff: Math.min(96, aff3) }
+          ];
+        }
+
+        let anyStrong = false;
+        alleleCardsEl.innerHTML = alleles.map(a => {
+          const strong = a.aff >= 55;
+          if (strong) anyStrong = true;
+          const barColor = strong ? 'var(--success)' : 'var(--danger)';
+          return `
+            <div class="allele-card ${strong ? 'bound' : 'escaped'}">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+                <strong style="font-size:0.9rem;">${a.name}</strong>
+                <span class="badge ${simMode === 'low' ? 'badge-mhc1' : 'badge-mhc2'}">${a.diff}</span>
+              </div>
+              <div class="affinity-meter">
+                <div class="affinity-fill" style="width:${a.aff}%; background:${barColor};"></div>
+              </div>
+              <div style="display:flex; justify-content:space-between; font-size:0.8rem; font-weight:700;">
+                <span>Binding Affinity: ${a.aff}%</span>
+                <span style="color:${barColor};">${strong ? 'STRONG BINDING' : 'PATHOGEN ESCAPE'}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        if (m === 0) {
+          simSummaryEl.innerHTML = '<strong>Baseline State:</strong> Click <em>Mutate Pathogen Peptide</em> to introduce point mutations and observe how MHC polymorphism protects against immune escape.';
+        } else if (!anyStrong) {
+          simSummaryEl.innerHTML = '<strong style="color:var(--danger);">Immune Escape!</strong> Because alleles differ by only 1–2 amino acids, minimal pathogen mutations weaken binding across all MHC variants simultaneously.';
+        } else {
+          simSummaryEl.innerHTML = '<strong style="color:var(--success);">Population &amp; Individual Protection!</strong> Because real MHC alleles differ by up to 20 amino acids, mutations that evade one MHC groove do not prevent strong binding by another MHC allele.';
+        }
+      }
+
+      btnSimLow.addEventListener('click', () => { simMode = 'low'; renderSim(); });
+      btnSimReal.addEventListener('click', () => { simMode = 'real'; renderSim(); });
+
+      btnMutate.addEventListener('click', () => {
+        // Pick an unmutated position if available, otherwise random
+        const available = basePeptide.map((_, i) => i).filter(i => !mutatedPositions.has(i));
+        const pos = available.length > 0
+          ? available[Math.floor(Math.random() * available.length)]
+          : Math.floor(Math.random() * basePeptide.length);
+        const newAA = aminoAcids[Math.floor(Math.random() * aminoAcids.length)];
+        currentPeptide[pos] = newAA;
+        mutatedPositions.add(pos);
+        renderSim();
+      });
+
+      btnResetSim.addEventListener('click', () => {
+        currentPeptide = [...basePeptide];
+        mutatedPositions.clear();
+        renderSim();
+      });
+
+      renderSim();
+
+      /* ====================================================================
+         TAB 4: EXAM PREP QUIZ (10 HIGH-YIELD QUESTIONS)
+         ==================================================================== */
+      const quizQuestions = [
+        {
+          q: '1. What is the subunit composition of the cytosolic proteasome responsible for degrading polyubiquitinated proteins?',
+          opts: [
+            'One 20S catalytic core (28 subunits) and two 19S regulatory caps (up to 19 subunits each)',
+            'Two 20S regulatory caps and one 19S catalytic core',
+            'A heterodimer of TAP-1 and TAP-2 subunits',
+            'A trimer of calnexin, calreticulin, and ERp57'
+          ],
+          ans: 0,
+          exp: 'The proteasome consists of one central 20S catalytic core (28 subunits) flanked by two 19S regulatory caps (each up to 19 subunits) that bind polyubiquitinated proteins.'
+        },
+        {
+          q: '2. Which of the following is NOT a possible outcome of ubiquitin binding to a cellular protein?',
+          opts: [
+            'Inducing degradation via the proteasome',
+            'Changing the cellular location of the protein',
+            'Promoting or preventing interaction with other proteins',
+            'Directly catalyzing the cleavage of CLIP from MHC Class II'
+          ],
+          ans: 3,
+          exp: 'Ubiquitination can change cellular location, promote/prevent protein interactions, or target proteins to the proteasome. CLIP removal is catalyzed by HLA-DM, not ubiquitin.'
+        },
+        {
+          q: '3. How are peptides generated by the proteasome delivered into the rough ER for MHC Class I loading?',
+          opts: [
+            'Passive diffusion across the ER membrane',
+            'Active transport by the TAP-1/TAP-2 heterodimer using ATP',
+            'Fusion of autophagosomes with the rough ER',
+            'Endocytosis mediated by the Invariant Chain (Ii)'
+          ],
+          ans: 1,
+          exp: 'TAP-1 and TAP-2 form a heterodimer with an ATP-binding cassette (ABC) domain that uses ATP to pump peptides (usually 8–16 aa) from the cytosol into the ER lumen.'
+        },
+        {
+          q: '4. Which chaperone binds partly folded MHC Class I α heavy chains until β2-microglobulin binds, and also assists in folding MHC II, Ig, and TCR?',
+          opts: [
+            'HLA-DM',
+            'ERAAP',
+            'Calnexin',
+            'Tapasin'
+          ],
+          ans: 2,
+          exp: 'Calnexin enables initial partial folding of MHC I α chains until β2m binds, and is a key chaperone in adaptive immunity for folding MHC II, immunoglobulins, and TCR.'
+        },
+        {
+          q: '5. What is the specific function of ERAAP in the MHC Class I pathway?',
+          opts: [
+            'Transporting peptides across the ER membrane using ATP',
+            'Trimming peptides that are too long down to 8–11 amino acids for MHC I binding',
+            'Acidifying endosomes to activate proteases',
+            'Blocking the MHC I groove in the ER'
+          ],
+          ans: 1,
+          exp: 'ERAAP (ER aminopeptidase associated with antigen processing) trims peptides that are too long after TAP transport so they fit the 8–11 amino acid groove of MHC Class I.'
+        },
+        {
+          q: '6. Self cytosolic proteins and damaged organelles degraded via autophagy are loaded onto which MHC class?',
+          opts: [
+            'MHC Class I, because they originated in the cytosol',
+            'MHC Class II, because autophagosomes fuse with lysosomes in the endosomal compartment',
+            'Neither; self proteins are never loaded onto MHC molecules',
+            'Both MHC I and MHC II via TAP-1/2'
+          ],
+          ans: 1,
+          exp: 'Even though autophagic substrates originate in the cytosol, autophagosomes fuse with lysosomes and enter the endosomal compartment, leading to loading onto MHC Class II.'
+        },
+        {
+          q: '7. What triggers the activation of endosomal proteases to degrade extracellular antigens in the MHC Class II pathway?',
+          opts: [
+            'Neutral pH maintained by TAP-1/2',
+            'Acidification of endosomes driven by V-type H+ ATPase',
+            'Binding of polyubiquitin chains in the early endosome',
+            'Release of calreticulin from the Golgi'
+          ],
+          ans: 1,
+          exp: 'Early endosomes have neutral pH with inactive proteases. V-type H+ ATPase pumps protons into the vesicle, acidifying it and activating proteases.'
+        },
+        {
+          q: '8. What are the two primary functions of the Invariant Chain (Ii) in the MHC Class II pathway?',
+          opts: [
+            'Trimming peptides to 8–11 aa and recruiting CD8',
+            'Blocking the MHC II groove in the ER and trafficking MHC II to acidified endosomes',
+            'Catalyzing CLIP removal and stabilizing the TCR',
+            'Activating macrophages and B cells directly'
+          ],
+          ans: 1,
+          exp: 'Ii blocks premature binding of ER peptides/misfolded proteins to MHC II, and its cytosolic tail acts as a trafficking tag to acidified endosomes (where it is cleaved via LIP10 to CLIP).'
+        },
+        {
+          q: '9. Which molecule catalyzes the removal of CLIP from MHC Class II and holds MHC II in an open conformation for high-affinity peptide binding?',
+          opts: [
+            'Tapasin',
+            'ERp57',
+            'HLA-DM',
+            'Dectin-1'
+          ],
+          ans: 2,
+          exp: 'HLA-DM is an MHC II-like protein in acidified endosomes that binds MHC II:CLIP, catalyzes CLIP removal, and maintains MHC II in an open state until a high-affinity peptide binds.'
+        },
+        {
+          q: '10. Which statement accurately describes MHC genetics and polymorphism?',
+          opts: [
+            'MHC alleles are expressed dominantly/recessively, so only one parental allele is expressed',
+            'MHC polymorphism typically involves only 1–2 amino acid differences between alleles',
+            'MHC genes are polygenic, highly polymorphic (up to 20 aa differences), and codominantly expressed',
+            'Each person expresses only 1 MHC I and 1 MHC II gene on their cells'
+          ],
+          ans: 2,
+          exp: 'MHC genes are polygenic (each person expresses at least 3 MHC I and 3 MHC II), codominantly expressed (both parental alleles equally expressed), and extremely polymorphic (up to 20 aa differences), preventing easy pathogen escape.'
+        }
+      ];
+
+      let quizAnswered = new Map();
+      const quizContainer = document.getElementById('quiz-container');
+      const quizScoreEl = document.getElementById('quiz-score');
+      const btnResetQuiz = document.getElementById('btn-reset-quiz');
+
+      function renderQuiz() {
+        quizAnswered.clear();
+        quizScoreEl.textContent = `Score: 0 / ${quizQuestions.length}`;
+
+        quizContainer.innerHTML = quizQuestions.map((item, qIdx) => `
+          <div class="quiz-item" data-q="${qIdx}">
+            <div class="quiz-q">${item.q}</div>
+            <div class="quiz-options">
+              ${item.opts.map((opt, oIdx) => `
+                <button class="quiz-opt" data-q="${qIdx}" data-o="${oIdx}">${opt}</button>
+              `).join('')}
+            </div>
+            <div class="quiz-exp" id="exp-${qIdx}">
+              <strong>Explanation:</strong> ${item.exp}
+            </div>
+          </div>
+        `).join('');
+
+        quizContainer.querySelectorAll('.quiz-opt').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const qIdx = Number(btn.dataset.q);
+            const oIdx = Number(btn.dataset.o);
+            if (quizAnswered.has(qIdx)) return;
+
+            const correctIdx = quizQuestions[qIdx].ans;
+            const isCorrect = oIdx === correctIdx;
+            quizAnswered.set(qIdx, isCorrect);
+
+            const itemEl = quizContainer.querySelector(`.quiz-item[data-q="${qIdx}"]`);
+            itemEl.querySelectorAll('.quiz-opt').forEach((b, idx) => {
+              b.disabled = true;
+              if (idx === correctIdx) b.classList.add('correct');
+              else if (idx === oIdx && !isCorrect) b.classList.add('wrong');
+            });
+
+            document.getElementById(`exp-${qIdx}`).classList.add('show');
+
+            let correctCount = 0;
+            quizAnswered.forEach(v => { if (v) correctCount++; });
+            quizScoreEl.textContent = `Score: ${correctCount} / ${quizQuestions.length}`;
+          });
+        });
+      }
+
+      btnResetQuiz.addEventListener('click', renderQuiz);
+      renderQuiz();
+    })();
+  </script>
+</body>
+</html>
