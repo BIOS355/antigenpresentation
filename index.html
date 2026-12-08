@@ -1152,30 +1152,28 @@
               </g>
 
               <!-- ================= MHC II SPECIFIC ELEMENTS ================= -->
-              <!-- Step 1: Endocytosis & Autophagy -->
+              <!-- Step 1: Phagocytosis & Autophagy (Both at Top Leading to Acidic Endosome/Phagolysosome) -->
               <g id="mhc2-step1" class="svg-group">
-                <!-- Extracellular pathogen entering -->
-                <circle cx="380" cy="44" r="9" fill="#dc2626" />
-                <path d="M 380 56 L 380 88" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#arrow-violet)" />
-                <text x="380" y="28" text-anchor="middle" font-size="10" font-weight="700" fill="#7c3aed">Phago/Pinocytosis / BCR</text>
+                <!-- Extracellular pathogen entering via Phagocytosis (Top Right) -->
+                <circle cx="415" cy="46" r="9" fill="#dc2626" />
+                <path d="M 410 58 L 382 94" stroke="#7c3aed" stroke-width="2.2" marker-end="url(#arrow-violet)" />
+                <text x="415" y="28" text-anchor="middle" font-size="10" font-weight="700" fill="#7c3aed">Phagocytosis</text>
 
-                <!-- Autophagosome -->
-                <path d="M 110 355 A 20 20 0 1 1 138 375" fill="none" stroke="#4f46e5" stroke-width="5" stroke-linecap="round" />
-                <circle cx="122" cy="360" r="4" fill="#dc2626" />
-                <circle cx="132" cy="366" r="3.5" fill="#dc2626" />
-                <text x="125" y="395" text-anchor="middle" font-size="10" font-weight="700" fill="#4f46e5">Autophagosome</text>
+                <!-- Autophagosome (Top Left, leading into the same Acidic Endosome/Phagolysosome) -->
+                <circle cx="235" cy="98" r="19" fill="#eef2ff" stroke="#4f46e5" stroke-width="2.5" stroke-dasharray="10,3" />
+                <circle cx="230" cy="95" r="4" fill="#dc2626" />
+                <circle cx="240" cy="102" r="3.5" fill="#dc2626" />
+                <path d="M 258 102 L 320 116" stroke="#4f46e5" stroke-width="2.2" marker-end="url(#arrow-violet)" />
+                <text x="235" y="73" text-anchor="middle" font-size="10" font-weight="700" fill="#4f46e5">Autophagosome</text>
               </g>
 
-              <!-- Step 2: Acidification & Proteolysis -->
+              <!-- Step 2: Acidification & Proteolysis (V-type H+ ATPase removed) -->
               <g id="mhc2-step2" class="svg-group">
-                <circle cx="385" cy="128" r="26" fill="#ede9fe" stroke="#7c3aed" stroke-width="2" />
-                <circle cx="378" cy="122" r="4" fill="#dc2626" />
-                <circle cx="392" cy="134" r="4" fill="#dc2626" />
-                <circle cx="376" cy="136" r="3.5" fill="#dc2626" />
-                <!-- V-type H+ ATPase -->
-                <rect x="352" y="122" width="12" height="12" rx="2" fill="#d97706" />
-                <text x="348" y="116" text-anchor="end" font-size="9" font-weight="700" fill="#b45309">H+ ATPase</text>
-                <text x="385" y="166" text-anchor="middle" font-size="10" font-weight="700" fill="#6d28d9">Acidic Endosome / Lysosome</text>
+                <circle cx="355" cy="122" r="26" fill="#ede9fe" stroke="#7c3aed" stroke-width="2" />
+                <circle cx="348" cy="116" r="4" fill="#dc2626" />
+                <circle cx="362" cy="126" r="4" fill="#dc2626" />
+                <circle cx="347" cy="129" r="3.5" fill="#dc2626" />
+                <text x="355" y="162" text-anchor="middle" font-size="10" font-weight="700" fill="#6d28d9">Acidic Endosome / Phagolysosome</text>
               </g>
 
               <!-- Step 3: MHC II + Invariant Chain (Ii) in ER -->
@@ -1188,27 +1186,35 @@
 
               <!-- Step 4: MIIC Vesicle with CLIP -->
               <g id="mhc2-step4" class="svg-group">
-                <circle cx="320" cy="355" r="28" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2" />
-                <rect x="311" y="346" width="18" height="20" rx="3" fill="#7c3aed" />
-                <rect x="314" y="341" width="12" height="6" rx="2" fill="#d97706" />
-                <text x="320" y="396" text-anchor="middle" font-size="10" font-weight="700" fill="#6d28d9">MIIC (LIP10 &rarr; CLIP)</text>
+                <circle cx="260" cy="375" r="24" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2" />
+                <rect x="251" y="367" width="18" height="19" rx="3" fill="#7c3aed" />
+                <rect x="254" y="362" width="12" height="6" rx="2" fill="#d97706" />
+                <text x="260" y="413" text-anchor="middle" font-size="10" font-weight="700" fill="#6d28d9">MIIC (LIP10 &rarr; CLIP)</text>
               </g>
 
-              <!-- Step 5: HLA-DM Exchange -->
+              <!-- Step 5: Fusion of MIIC & Phagolysosome + HLA-DM Exchange -->
               <g id="mhc2-step5" class="svg-group">
-                <circle cx="425" cy="340" r="30" fill="#ede9fe" stroke="#4f46e5" stroke-width="2" />
-                <!-- MHC II -->
-                <rect x="408" y="330" width="16" height="20" rx="3" fill="#7c3aed" />
-                <!-- HLA-DM -->
-                <rect x="428" y="330" width="14" height="20" rx="3" fill="#d97706" />
-                <!-- Peptide loading -->
-                <circle cx="416" cy="326" r="4" fill="#dc2626" />
-                <text x="425" y="384" text-anchor="middle" font-size="10" font-weight="700" fill="#b45309">HLA-DM Exchange</text>
+                <!-- Converging Fusion Arrows from Phagolysosome (top) and MIIC (bottom-left) -->
+                <path d="M 362 168 L 414 294" stroke="#7c3aed" stroke-width="2" stroke-dasharray="4,2" marker-end="url(#arrow-violet)" />
+                <path d="M 288 368 L 372 336" stroke="#7c3aed" stroke-width="2" stroke-dasharray="4,2" marker-end="url(#arrow-violet)" />
+
+                <!-- Bilobed Fused Compartment (MIIC + Phagolysosome) -->
+                <path d="M 415 302 A 26 26 0 1 0 415 348 A 26 26 0 1 0 415 302 Z"
+                      fill="#ede9fe" stroke="#4f46e5" stroke-width="2.2" />
+
+                <!-- MHC II + HLA-DM + Loaded Peptide inside Fused Endosome -->
+                <rect x="394" y="317" width="15" height="19" rx="3" fill="#7c3aed" />
+                <rect x="413" y="317" width="13" height="19" rx="3" fill="#d97706" />
+                <circle cx="401.5" cy="313" r="4" fill="#dc2626" />
+                <circle cx="436" cy="324" r="3.5" fill="#dc2626" />
+
+                <text x="415" y="366" text-anchor="middle" font-size="9.5" font-weight="700" fill="#4f46e5">Fused MIIC + Phagolysosome</text>
+                <text x="415" y="378" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b45309">(HLA-DM Peptide Loading)</text>
               </g>
 
               <!-- Step 6: Surface MHC II + CD4 T Cell -->
               <g id="mhc2-step6" class="svg-group">
-                <path d="M 455 322 L 494 295" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrow-violet)" />
+                <path d="M 454 316 L 494 298" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrow-violet)" />
                 <!-- Surface MHC II -->
                 <rect x="498" y="290" width="26" height="16" rx="3" fill="#7c3aed" stroke="#4c1d95" stroke-width="1.5" />
                 <circle cx="527" cy="298" r="5" fill="#dc2626" />
@@ -1484,42 +1490,42 @@
           {
             title: 'Antigen Uptake & Autophagy',
             body: 'MHC Class II samples the endosomal/vesicular compartment. Extracellular pathogens enter via phagocytosis (e.g., Dectin-1 engaging fungal cell walls), soluble proteins/toxins via pinocytosis/micropinocytosis, and specific antigens via receptor-mediated endocytosis (B-cell surface Ig). Self cytosolic proteins and damaged organelles also enter via autophagy (autophagosomes).',
-            molecules: ['Phagocytosis (Dectin-1)', 'Micropinocytosis', 'BCR Endocytosis', 'Autophagosome'],
+            molecules: ['Phagocytosis', 'Micropinocytosis', 'BCR Endocytosis', 'Autophagosome'],
             note: '<strong>Autophagy Exception:</strong> Although autophagic proteins originate in the cytosol, they are delivered into the endosomal compartment and therefore loaded onto MHC Class II.',
             highlight: ['mhc2-step1']
           },
           {
             title: 'Acidification & Proteolysis',
             body: 'In early endosomes of neutral pH, endosomal proteases are inactive. As vesicles mature, V-type H+ ATPases pump protons into the lumen, acidifying the compartment and activating proteases. Fusion with lysosomes completes digestion of proteins into peptide fragments.',
-            molecules: ['V-type H+ ATPase', 'Acidic pH', 'Endosomal Proteases', 'Lysosome'],
+            molecules: ['Acidic pH', 'Endosomal Proteases', 'Lysosome'],
             note: '<strong>Pathogen Compartments:</strong> Both intravesicular pathogens (in macrophages) and extracellular antigens/toxins (in B cells/APCs) are degraded in low-pH endocytic vesicles.',
             highlight: ['mhc2-step2']
           },
           {
             title: 'MHC II Synthesis & Invariant Chain (Ii)',
             body: 'Like MHC I, MHC Class II is synthesized in the rough ER. To prevent premature binding of ER peptides or misfolded proteins, a membrane protein called the Invariant Chain (Ii) binds directly into the MHC II peptide-binding groove. The cytosolic tail of Ii acts as a trafficking tag directing MHC II to acidified endosomes.',
-            molecules: ['MHC Class II (α:β)', 'Invariant Chain (Ii)', 'Trafficking Tag'],
+            molecules: ['MHC Class II (α:β)', 'Invariant Chain (Ii)'],
             note: '<strong>Dual Role of Ii:</strong> (1) Blocks the MHC II groove in the ER, and (2) guides the complex to the endosomal/MIIC pathway.',
             highlight: ['mhc2-step3', 'svg-er']
           },
           {
             title: 'Ii Cleavage to CLIP in MIIC',
             body: 'Inside the acidified endosome (MHC Class II compartment, or MIIC), activated proteases cleave the Invariant Chain sequentially—passing through the membrane-bound intermediate LIP10—until only a short peptide fragment called CLIP (class II-associated invariant chain peptide) remains bound in the groove.',
-            molecules: ['MIIC', 'LIP10 Intermediate', 'CLIP'],
+            molecules: ['CLIP'],
             note: '<strong>Still Blocked:</strong> While CLIP sits in the binding groove, endocytosed pathogen peptides still cannot bind to MHC Class II.',
             highlight: ['mhc2-step4']
           },
           {
             title: 'HLA-DM Catalyzed Peptide Exchange',
             body: 'Acidified endosomes contain an MHC II-like protein called HLA-DM. HLA-DM binds to MHC II:CLIP, catalyzes the release of CLIP, and stabilizes MHC II in an open conformation. High-affinity endosomal peptides can now bind into the groove, which triggers the release of HLA-DM.',
-            molecules: ['HLA-DM', 'CLIP Release', 'High-Affinity Peptide'],
+            molecules: ['HLA-DM', 'CLIP Release'],
             note: '<strong>Peptide Editing:</strong> HLA-DM ensures that only strongly bound, stable peptides are selected for presentation at the cell surface.',
             highlight: ['mhc2-step5']
           },
           {
             title: 'Surface Presentation to CD4+ T Cells',
             body: 'The stable MHC II:peptide complex is transported to the plasma membrane. Engagement by the TCR and CD4 coreceptor activates effector CD4+ helper T cells. This activates macrophages to kill intravesicular bacteria/parasites, or activates B cells to secrete immunoglobulins (Ig) against extracellular pathogens and toxins.',
-            molecules: ['MHC II:Peptide', 'TCR', 'CD4 Coreceptor', 'Macrophage / B-Cell Activation'],
+            molecules: ['MHC II:Peptide', 'TCR', 'CD4 Coreceptor'],
             note: '<strong>Cell-Specific Outcome:</strong> Unlike MHC I (which triggers target cell death), MHC II presentation activates professional APCs to amplify the overall immune response.',
             highlight: ['mhc2-step6']
           }
