@@ -1083,6 +1083,112 @@
       display: block;
     }
 
+    /* Flashcards (Self-Assessment) */
+    .fc-meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .flashcard-box {
+      min-height: 240px;
+      border-radius: var(--radius-lg);
+      border: 2px solid var(--border-mid);
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      box-shadow: var(--shadow-md);
+      padding: 2rem 1.75rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+      transition: var(--transition);
+      position: relative;
+    }
+
+    .flashcard-box:hover {
+      border-color: var(--mhc2-primary);
+      transform: translateY(-2px);
+    }
+
+    .flashcard-box.flipped {
+      background: linear-gradient(180deg, var(--mhc1-bg) 0%, #ffffff 100%);
+      border-color: var(--mhc1-primary);
+    }
+
+    .flashcard-box.mastered {
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.18), var(--shadow-md);
+    }
+
+    .fc-side-tag {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      background: var(--mhc2-light);
+      color: var(--mhc2-primary);
+      margin-bottom: 1rem;
+    }
+
+    .flashcard-box.flipped .fc-side-tag {
+      background: var(--mhc1-light);
+      color: var(--mhc1-primary);
+    }
+
+    .fc-main-text {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      max-width: 680px;
+      line-height: 1.55;
+    }
+
+    .flashcard-box.flipped .fc-main-text {
+      font-size: 1.02rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .fc-tap-hint {
+      margin-top: 1.15rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .fc-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    .fc-nav-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .btn-mastered {
+      border-color: var(--success);
+      color: var(--success);
+      background: var(--success-bg);
+    }
+
+    .btn-mastered.is-mastered {
+      background: var(--success);
+      color: #ffffff;
+    }
+
     footer {
       text-align: center;
       padding: 1.25rem;
@@ -1125,7 +1231,7 @@
           <span class="tab-num">3</span> MHC Diversity Sim
         </button>
         <button class="tab-btn" role="tab" aria-selected="false" data-tab="quiz">
-          <span class="tab-num">4</span> Exam Prep Quiz
+          <span class="tab-num">4</span> Self-Assessment
         </button>
       </nav>
     </div>
@@ -1533,23 +1639,67 @@
     </section>
 
     <!-- ====================================================================
-         TAB 4: EXAM PREP QUIZ
+         TAB 4: SELF-ASSESSMENT (MULTIPLE CHOICE & FLASHCARDS)
          ==================================================================== -->
     <section id="tab-quiz" class="tab-panel">
       <div class="card">
         <div class="router-topbar" style="margin-bottom:1.25rem;">
           <div class="section-header" style="margin-bottom:0;">
-            <h2>Exam Prep Quiz: Active Recall</h2>
-            <p>10 high-yield college-level questions grounded in Lecture 2.4.</p>
+            <h2>Self-Assessment: Active Recall</h2>
+            <p id="sa-subtitle">Switch between multiple-choice questions and active-recall flashcards grounded in Lecture 2.4.</p>
           </div>
-          <div style="display:flex; gap:0.75rem; align-items:center;">
-            <div id="quiz-score" class="score-pill">Score: 0 / 10</div>
-            <button id="btn-reset-quiz" class="btn">Reset Quiz</button>
+
+          <div style="display:flex; flex-wrap:wrap; gap:0.75rem; align-items:center;">
+            <div class="pathway-toggle" role="group" aria-label="Self-Assessment Mode">
+              <button type="button" id="btn-sa-mcq" class="toggle-opt active-mhc1">Multiple Choice (10)</button>
+              <button type="button" id="btn-sa-fc" class="toggle-opt">Flashcards (12)</button>
+            </div>
+
+            <!-- Multiple Choice Status Controls -->
+            <div id="mcq-header-controls" style="display:flex; gap:0.65rem; align-items:center;">
+              <div id="quiz-score" class="score-pill">Score: 0 / 10</div>
+              <button type="button" id="btn-reset-quiz" class="btn">Reset Quiz</button>
+            </div>
+
+            <!-- Flashcard Status Controls -->
+            <div id="fc-header-controls" style="display:none; gap:0.65rem; align-items:center;">
+              <div id="fc-mastered-score" class="score-pill">Mastered: 0 / 12</div>
+              <button type="button" id="btn-reset-fc" class="btn">Reset Deck</button>
+            </div>
           </div>
         </div>
 
-        <div id="quiz-container">
-          <!-- Populated by JS -->
+        <!-- View A: Multiple Choice Questions -->
+        <div id="mcq-view">
+          <div id="quiz-container">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- View B: Interactive Flashcards -->
+        <div id="fc-view" style="display:none;">
+          <div class="fc-meta-bar">
+            <span id="fc-counter" class="score-pill">Card 1 of 12</span>
+            <span id="fc-topic-badge" class="badge badge-mhc1">MHC Class I</span>
+          </div>
+
+          <div id="flashcard-box" class="flashcard-box" role="button" tabindex="0" aria-label="Flashcard — click or press Space to flip">
+            <span id="fc-side-tag" class="fc-side-tag">Prompt (Front)</span>
+            <div id="fc-main-text" class="fc-main-text"></div>
+            <div id="fc-tap-hint" class="fc-tap-hint">Click card (or press Space) to reveal answer</div>
+          </div>
+
+          <div class="fc-controls">
+            <div class="fc-nav-group">
+              <button type="button" id="btn-fc-prev" class="btn">&larr; Previous</button>
+              <button type="button" id="btn-fc-flip" class="btn btn-primary">Flip Card</button>
+              <button type="button" id="btn-fc-next" class="btn">Next &rarr;</button>
+            </div>
+            <div class="fc-nav-group">
+              <button type="button" id="btn-fc-shuffle" class="btn">&#128256; Shuffle Deck</button>
+              <button type="button" id="btn-fc-master" class="btn btn-mastered">&#10003; Mark Mastered</button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -2544,6 +2694,225 @@
 
       btnResetQuiz.addEventListener('click', renderQuiz);
       renderQuiz();
+
+      /* ====================================================================
+         SELF-ASSESSMENT MODE TOGGLE & FLASHCARD DECK
+         ==================================================================== */
+      const flashcardsData = [
+        {
+          id: 1,
+          topic: 'MHC Class I',
+          badgeClass: 'badge-mhc1',
+          front: 'What are DRiPs (Defective Ribosomal Products), and why are they immunologically important?',
+          back: 'Misfolded or truncated newly synthesized proteins (<30% of ribosomal output). Because they are rapidly ubiquitinated and degraded by the proteasome, infected cells can present viral peptides on MHC Class I shortly after infection—before full viral assembly.'
+        },
+        {
+          id: 2,
+          topic: 'MHC Class I',
+          badgeClass: 'badge-mhc1',
+          front: 'Compare the structural roles of the 20S core and 19S caps of the cytosolic proteasome.',
+          back: 'The central 20S catalytic core (28 subunits arranged in αββα rings) cleaves proteins into short peptides, while the two 19S regulatory caps (up to 19 subunits each) recognize polyubiquitin tags, unfold the substrate, and feed it into the 20S core.'
+        },
+        {
+          id: 3,
+          topic: 'MHC Class I',
+          badgeClass: 'badge-mhc1',
+          front: 'How do cytosolic proteasome peptides reach MHC Class I molecules in the rough ER?',
+          back: 'They are actively pumped across the ER membrane by the TAP-1/TAP-2 heterodimer (Transporters Associated with Antigen Processing), which uses ATP hydrolysis via its cytosolic ABC (ATP-binding cassette) domain.'
+        },
+        {
+          id: 4,
+          topic: 'MHC Class I',
+          badgeClass: 'badge-mhc1',
+          front: 'Name the components of the MHC Class I Peptide-Loading Complex (PLC) in the ER.',
+          back: 'Partly folded MHC I α:β2m heterodimer, calreticulin, ERp57, tapasin, and the TAP-1/TAP-2 transporter. (Calnexin stabilizes the free MHC I α chain prior to β2-microglobulin binding.)'
+        },
+        {
+          id: 5,
+          topic: 'MHC Class I',
+          badgeClass: 'badge-mhc1',
+          front: 'What is the function of ERAAP in antigen processing?',
+          back: 'ERAAP (ER aminopeptidase associated with antigen processing) trims the N-terminus of 8–16 aa peptides imported by TAP down to the optimal 8–11 amino acid length required to fit securely inside the closed MHC Class I groove.'
+        },
+        {
+          id: 6,
+          topic: 'MHC Class II',
+          badgeClass: 'badge-mhc2',
+          front: 'Why are self cytosolic proteins degraded by autophagy presented on MHC Class II rather than MHC Class I?',
+          back: 'Autophagosomes engulf cytosolic proteins/organelles and fuse directly with lysosomes, delivering their cargo into the acidified endosomal/MIIC compartment where MHC Class II is loaded.'
+        },
+        {
+          id: 7,
+          topic: 'MHC Class II',
+          badgeClass: 'badge-mhc2',
+          front: 'How are inactive proteases in early endosomes activated to cleave internalized antigens?',
+          back: 'V-type H+ ATPases pump protons into the maturing endosome, lowering the luminal pH and activating acid-dependent endosomal/lysosomal proteases.'
+        },
+        {
+          id: 8,
+          topic: 'MHC Class II',
+          badgeClass: 'badge-mhc2',
+          front: 'What are the two essential functions of the Invariant Chain (Ii / CD74)?',
+          back: '1) Binds directly into the MHC Class II groove in the ER to prevent premature binding of endogenous peptides.\n2) Its cytosolic tail directs MHC II trafficking from the ER/Golgi into acidified endosomes (MIIC).'
+        },
+        {
+          id: 9,
+          topic: 'MHC Class II',
+          badgeClass: 'badge-mhc2',
+          front: 'What is CLIP, and how is it removed from MHC Class II?',
+          back: 'CLIP (class II-associated invariant chain peptide) is the short fragment of Ii left in the MHC II groove after protease cleavage (via LIP10) in the MIIC. HLA-DM binds MHC II:CLIP, catalyzes CLIP release, and stabilizes the open groove for high-affinity peptide binding.'
+        },
+        {
+          id: 10,
+          topic: 'T-Cell Recognition',
+          badgeClass: 'badge-enzyme',
+          front: 'Contrast the downstream effector outcomes of MHC Class I vs. MHC Class II presentation.',
+          back: 'MHC I + peptide engages TCR + CD8 on cytotoxic T cells to kill infected target cells. MHC II + peptide engages TCR + CD4 on helper T cells to activate macrophages (intracellular killing) or B cells (antibody secretion).'
+        },
+        {
+          id: 11,
+          topic: 'MHC Genetics',
+          badgeClass: 'badge-enzyme',
+          front: 'Distinguish between MHC polygeny, codominance, and polymorphism.',
+          back: '• Polygeny: Each person has multiple distinct MHC genes (≥3 Class I and ≥3 Class II loci).\n• Codominance: Both maternal and paternal alleles are expressed equally.\n• Polymorphism: Thousands of alleles exist in the population, differing by up to 20 amino acids.'
+        },
+        {
+          id: 12,
+          topic: 'MHC Genetics',
+          badgeClass: 'badge-enzyme',
+          front: 'Why do MHC alleles differ by up to 20 amino acids instead of only 1–2 amino acids?',
+          back: 'Large sequence differences in the peptide-binding groove create distinct anchor-residue pockets across alleles, preventing a pathogen from escaping all MHC molecules in an individual or population via one or two point mutations.'
+        }
+      ];
+
+      let fcDeck = [...flashcardsData];
+      let fcIndex = 0;
+      let fcFlipped = false;
+      let fcMastered = new Set();
+
+      const btnSaMcq = document.getElementById('btn-sa-mcq');
+      const btnSaFc = document.getElementById('btn-sa-fc');
+      const mcqHeaderControls = document.getElementById('mcq-header-controls');
+      const fcHeaderControls = document.getElementById('fc-header-controls');
+      const mcqView = document.getElementById('mcq-view');
+      const fcView = document.getElementById('fc-view');
+
+      const fcCounterEl = document.getElementById('fc-counter');
+      const fcTopicBadgeEl = document.getElementById('fc-topic-badge');
+      const flashcardBoxEl = document.getElementById('flashcard-box');
+      const fcSideTagEl = document.getElementById('fc-side-tag');
+      const fcMainTextEl = document.getElementById('fc-main-text');
+      const fcTapHintEl = document.getElementById('fc-tap-hint');
+      const fcMasteredScoreEl = document.getElementById('fc-mastered-score');
+      const btnFcPrev = document.getElementById('btn-fc-prev');
+      const btnFcFlip = document.getElementById('btn-fc-flip');
+      const btnFcNext = document.getElementById('btn-fc-next');
+      const btnFcShuffle = document.getElementById('btn-fc-shuffle');
+      const btnFcMaster = document.getElementById('btn-fc-master');
+      const btnResetFc = document.getElementById('btn-reset-fc');
+
+      function setSelfAssessmentMode(mode) {
+        const isMcq = mode === 'mcq';
+        btnSaMcq.className = 'toggle-opt' + (isMcq ? ' active-mhc1' : '');
+        btnSaFc.className = 'toggle-opt' + (!isMcq ? ' active-mhc2' : '');
+
+        mcqHeaderControls.style.display = isMcq ? 'flex' : 'none';
+        fcHeaderControls.style.display = isMcq ? 'none' : 'flex';
+        mcqView.style.display = isMcq ? 'block' : 'none';
+        fcView.style.display = isMcq ? 'none' : 'block';
+
+        if (!isMcq) renderFlashcard();
+      }
+
+      function renderFlashcard() {
+        const card = fcDeck[fcIndex];
+        const isMastered = fcMastered.has(card.id);
+
+        fcCounterEl.textContent = `Card ${fcIndex + 1} of ${fcDeck.length}`;
+        fcTopicBadgeEl.className = `badge ${card.badgeClass}`;
+        fcTopicBadgeEl.textContent = card.topic;
+        fcMasteredScoreEl.textContent = `Mastered: ${fcMastered.size} / ${fcDeck.length}`;
+
+        flashcardBoxEl.classList.toggle('flipped', fcFlipped);
+        flashcardBoxEl.classList.toggle('mastered', isMastered);
+
+        if (fcFlipped) {
+          fcSideTagEl.textContent = 'Answer (Back)';
+          fcMainTextEl.innerHTML = card.back.replace(/\n/g, '<br>');
+          fcTapHintEl.textContent = 'Click card (or press Space) to flip back to prompt';
+        } else {
+          fcSideTagEl.textContent = 'Prompt (Front)';
+          fcMainTextEl.textContent = card.front;
+          fcTapHintEl.textContent = 'Click card (or press Space) to reveal answer';
+        }
+
+        btnFcPrev.disabled = fcIndex === 0;
+        btnFcNext.disabled = fcIndex === fcDeck.length - 1;
+
+        btnFcMaster.classList.toggle('is-mastered', isMastered);
+        btnFcMaster.innerHTML = isMastered ? '&#10003; Mastered' : '&#10003; Mark Mastered';
+      }
+
+      function flipFlashcard() {
+        fcFlipped = !fcFlipped;
+        renderFlashcard();
+      }
+
+      btnSaMcq.addEventListener('click', () => setSelfAssessmentMode('mcq'));
+      btnSaFc.addEventListener('click', () => setSelfAssessmentMode('fc'));
+
+      flashcardBoxEl.addEventListener('click', flipFlashcard);
+      flashcardBoxEl.addEventListener('keydown', (e) => {
+        if (e.key === ' ' || e.key === 'Enter') {
+          e.preventDefault();
+          flipFlashcard();
+        }
+      });
+      btnFcFlip.addEventListener('click', flipFlashcard);
+
+      btnFcPrev.addEventListener('click', () => {
+        if (fcIndex > 0) {
+          fcIndex--;
+          fcFlipped = false;
+          renderFlashcard();
+        }
+      });
+
+      btnFcNext.addEventListener('click', () => {
+        if (fcIndex < fcDeck.length - 1) {
+          fcIndex++;
+          fcFlipped = false;
+          renderFlashcard();
+        }
+      });
+
+      btnFcShuffle.addEventListener('click', () => {
+        for (let i = fcDeck.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [fcDeck[i], fcDeck[j]] = [fcDeck[j], fcDeck[i]];
+        }
+        fcIndex = 0;
+        fcFlipped = false;
+        renderFlashcard();
+      });
+
+      btnFcMaster.addEventListener('click', () => {
+        const cardId = fcDeck[fcIndex].id;
+        if (fcMastered.has(cardId)) {
+          fcMastered.delete(cardId);
+        } else {
+          fcMastered.add(cardId);
+        }
+        renderFlashcard();
+      });
+
+      btnResetFc.addEventListener('click', () => {
+        fcDeck = [...flashcardsData];
+        fcIndex = 0;
+        fcFlipped = false;
+        fcMastered.clear();
+        renderFlashcard();
+      });
     })();
   </script>
 </body>
